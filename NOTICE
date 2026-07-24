@@ -1,0 +1,29 @@
+assetfarmer
+Copyright (c) 2026 Ian Greenberg
+Licensed under the MIT License (see LICENSE).
+
+This product includes software ported from third-party projects:
+
+1. sprite-gen (https://github.com/aldegad/sprite-gen)
+   Copyright (c) aldegad
+   Licensed under the Apache License, Version 2.0
+   (http://www.apache.org/licenses/LICENSE-2.0)
+
+   Ported components:
+   - farmer/despill.py — the 4-pass RGB chroma-key despill engine
+     (hard cut -> depth map -> soft-alpha unmix -> trapped-spill fix),
+     reimplemented in Python/numpy from the original implementation,
+     with local additions (adaptive deep-reach halo retry for emissive
+     subjects, magenta-content guard).
+   - farmer/align.py — the torso-weighted registration strategy
+     (upper-body windowed alignment + alpha-centroid x-lock) follows
+     sprite-gen's approach.
+
+   The port includes modifications; it is not a verbatim copy. The
+   original Apache-2.0 license and copyright apply to the portions
+   derived from sprite-gen.
+
+2. agent-sprite-forge (https://github.com/0x0funky/agent-sprite-forge)
+   Licensed under the MIT License.
+   Prompt invariants and the anchor-tiled layout-sheet technique in
+   farmer/prompts.py and farmer/grids.py are adapted from this project.

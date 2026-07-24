@@ -1,7 +1,0 @@
-{
- "tool": "Dreamina / Seedance (image-to-video)",
- "start_frame": "start-frame.png",
- "duration_seconds": 5,
- "prompt": "the character shown in the start frame performing: walking in place. Art style: claymation. Perfect seamless loop: the last frame matches the first frame exactly. locked-off static camera, no camera motion, no zoom, no cuts. The subject stays in place (treadmill-style walking in place if locomotion) \u2014 centered, constant scale, feet on a constant baseline. Plain unchanging background exactly as in the start frame. Natural weight and secondary motion; no morphing, no identity drift, no added objects.",
- "post": "Downstream: sample frames from the returned video at the target fps, then run `farmer cutout`/align/pack on the sampled frames if a sprite strip is needed, or ship the video loop directly."
-}

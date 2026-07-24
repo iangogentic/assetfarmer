@@ -1,6 +1,4 @@
 reference/
 __pycache__/
 .DS_Store
-out/*
-!out/selftest/
-!out/verify/
+out/

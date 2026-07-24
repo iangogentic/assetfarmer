@@ -2,7 +2,7 @@
 
 # ADAPTATION SPEC — Objects & Environments for assetfarmer
 
-Grounded against the current repo (`/Users/iangreenberg/Desktop/assetfarmer/DESIGN.md` §4B/§4C, `farmer/layers.py`, `farmer/pack.py`, `styles/` registry). Confidence tiers: **[HIGH]** = multiple independent production sources agree; **[MED]** = strong single-source or convergent-but-thin evidence; **[LOW]** = plausible extrapolation, validate in P2.
+Grounded against the current repo (`DESIGN.md` §4B/§4C, `farmer/layers.py`, `farmer/pack.py`, `styles/` registry). Confidence tiers: **[HIGH]** = multiple independent production sources agree; **[MED]** = strong single-source or convergent-but-thin evidence; **[LOW]** = plausible extrapolation, validate in P2.
 
 ---
 
