@@ -1,0 +1,32 @@
+{
+ "object": "wallclock",
+ "state": "cracked",
+ "from": "idle",
+ "file": "states/cracked.png",
+ "region": [
+  137,
+  126,
+  751,
+  766
+ ],
+ "picked_cell": 0,
+ "changed_px": 71958,
+ "candidates_changed_px": [
+  71958,
+  50152,
+  69723,
+  72784
+ ],
+ "outside_region": {
+  "outside_pixels_checked": 473310,
+  "outside_pixels_different": 0,
+  "identical_outside_region": true
+ },
+ "despill": {
+  "mode": "default",
+  "residual": 0
+ },
+ "emissive": false,
+ "run_dir": "objects/wallclock/runs/state-cracked",
+ "pass": true
+}

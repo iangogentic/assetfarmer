@@ -1,0 +1,18 @@
+An object state sheet: a 2x2 grid (4 equal invisible cells) showing the SAME object in the SAME new state in every cell.
+
+Object: the object shown in the reference images (wallclock).
+
+New state: cracked — the clock face glass and cream clay face are cracked: a web of thin dark crack lines radiating from a point near the center, a small chip missing from the rim at the top right. Hands and numerals unchanged..
+
+Art style: handcrafted claymation miniature style.
+
+The last reference image is the object's current state tiled into every cell at the exact intended scale and position. Repaint each cell with ONLY this change: the clock face glass and cream clay face are cracked: a web of thin dark crack lines radiating from a point near the center, a small chip missing from the rim at the top right. Hands and numerals unchanged.. Everything else — outline, proportions, materials, colors, camera, position in the cell — must stay EXACTLY as in the reference template. Do not move, rotate, resize, restyle, or redesign the object.
+
+STRICT RULES:
+- The background is 100% solid flat magenta #FF00FF everywhere. No gradients, no vignette, no shadows on the background, no floor.
+- No borders, lines, or frames between cells; the cells are invisible.
+- Identical object identity, colors, materials, and details in every cell.
+- Same camera angle and camera distance in every cell; the object's scale, position within its cell, and silhouette outline stay EXACTLY as in the reference template.
+- Nothing may touch or cross a cell edge.
+- No light bloom, halo, glow gradient, cast light, or shadow may be painted onto the magenta background. Brightness changes happen only on the object's own surfaces (a lit bulb glows on the bulb and shade surfaces, never onto the background).
+- No text, labels, watermarks, or UI.

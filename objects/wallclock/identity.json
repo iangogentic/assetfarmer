@@ -1,0 +1,41 @@
+{
+ "name": "wallclock",
+ "kind": "object",
+ "anchor": "anchor.png",
+ "canvas": {
+  "w": 1024,
+  "h": 1024
+ },
+ "pivot": {
+  "x": 516,
+  "y": 901,
+  "convention": "bottom-center"
+ },
+ "footprint": {
+  "x": 277,
+  "y": 808,
+  "w": 478,
+  "h": 93
+ },
+ "sockets": [],
+ "style": null,
+ "states": {
+  "idle": {
+   "file": "anchor.png"
+  },
+  "cracked": {
+   "file": "states/cracked.png",
+   "region": [
+    137,
+    126,
+    751,
+    766
+   ],
+   "derivedFrom": "idle",
+   "pickedCell": 0
+  }
+ },
+ "transitions": {},
+ "loops": {},
+ "juice": "juice.json"
+}
