@@ -3,85 +3,92 @@
  "frames_declared": 6,
  "frames_found": 6,
  "canvas": [
-  146,
-  369
+  256,
+  394
  ],
- "fps": 8.0,
+ "fps": 8,
  "per_frame": [
   {
    "index": 0,
    "alpha_bbox": [
-    12,
-    12,
-    133,
-    356
+    117,
+    33,
+    238,
+    377
    ],
    "alpha_pixels": 27459,
-   "torso_jitter_px": 0.0,
+   "anchor_jitter_px": 0.0,
+   "torso_motion_px": 0,
    "residual_key_pixels": 0
   },
   {
    "index": 1,
    "alpha_bbox": [
-    12,
-    13,
-    134,
-    357
+    117,
+    34,
+    239,
+    378
    ],
    "alpha_pixels": 27700,
-   "torso_jitter_px": 0.72,
+   "anchor_jitter_px": 0.48,
+   "torso_motion_px": 0.72,
    "residual_key_pixels": 0
   },
   {
    "index": 2,
    "alpha_bbox": [
-    12,
-    13,
-    134,
-    357
+    117,
+    34,
+    239,
+    378
    ],
    "alpha_pixels": 27685,
-   "torso_jitter_px": 0.9,
+   "anchor_jitter_px": 0.57,
+   "torso_motion_px": 0.9,
    "residual_key_pixels": 0
   },
   {
    "index": 3,
    "alpha_bbox": [
-    13,
-    12,
-    132,
-    354
+    118,
+    33,
+    237,
+    375
    ],
    "alpha_pixels": 27228,
-   "torso_jitter_px": 0.89,
+   "anchor_jitter_px": 0.71,
+   "torso_motion_px": 0.89,
    "residual_key_pixels": 0
   },
   {
    "index": 4,
    "alpha_bbox": [
-    13,
-    12,
-    131,
-    354
+    118,
+    33,
+    236,
+    375
    ],
    "alpha_pixels": 27334,
-   "torso_jitter_px": 0.85,
+   "anchor_jitter_px": 0.7,
+   "torso_motion_px": 0.85,
    "residual_key_pixels": 0
   },
   {
    "index": 5,
    "alpha_bbox": [
-    13,
-    12,
-    132,
-    354
+    118,
+    33,
+    237,
+    375
    ],
    "alpha_pixels": 27265,
-   "torso_jitter_px": 0.89,
+   "anchor_jitter_px": 0.72,
+   "torso_motion_px": 0.89,
    "residual_key_pixels": 0
   }
  ],
- "max_torso_jitter_px": 0.9,
+ "max_anchor_jitter_px": 0.72,
+ "max_torso_motion_px": 0.9,
  "residual_key_pixels_total": 0,
  "checks": {
   "frame_count": true,

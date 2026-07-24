@@ -3,8 +3,8 @@
  "fps": 8.0,
  "loop": true,
  "frame_size": {
-  "w": 146,
-  "h": 369
+  "w": 256,
+  "h": 394
  },
  "atlas": "guide-idle-breathing-atlas.png",
  "frames": [
