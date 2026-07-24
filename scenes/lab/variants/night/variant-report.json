@@ -7,9 +7,9 @@
   "screen": "overlays/night_screen.png"
  },
  "overlay_fidelity": {
-  "mean_abs_diff": 2.017,
-  "max_abs_diff": 140,
-  "pct_pixels_off_by_8+": 7.45
+  "mean_abs_diff": 2.076,
+  "max_abs_diff": 135,
+  "pct_pixels_off_by_8+": 7.81
  },
  "check": "scenes/lab/variants/night/overlay-check.png",
  "pass": true
