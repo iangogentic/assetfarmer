@@ -12,7 +12,8 @@ composite-back guarantees, atlas packing. Image generation is
 provider-agnostic with native Codex imagegen as the default.
 
 <p align="center">
-  <img src="docs/media/lab-plate.jpg" alt="Lab scene master plate" width="70%">
+  <img src="docs/media/lab-plate.jpg" alt="Lab scene master plate (day)" width="46%">
+  <img src="docs/media/lab-night.jpg" alt="Lab scene night variant" width="46%">
 </p>
 <p align="center">
   <img src="docs/media/guide-gesture.gif" alt="guide gesture-presenting loop" height="260">
@@ -35,6 +36,16 @@ provider-agnostic with native Codex imagegen as the default.
   <em>Semantic states with a code guarantee: <code>farmer state lamp --to on</code>.
   Outside the change region, the "on" lamp is <strong>bit-identical</strong> to
   the anchor — asserted, not hoped.</em>
+</p>
+
+<p align="center">
+  <img src="docs/media/lab-overlay-check.jpg" alt="day anchor, overlay at 50%, overlay at 100%, generated night" width="95%">
+</p>
+<p align="center">
+  <em><code>farmer scenevar lab night</code> — one edit-with-reference generation
+  yields the baked night plate AND a reusable multiply + screen overlay rig:
+  day → overlay@50% (a free dusk) → overlay@100% ≈ generated night, tweenable
+  at runtime.</em>
 </p>
 
 ## Why
