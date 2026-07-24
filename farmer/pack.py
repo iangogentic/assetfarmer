@@ -47,6 +47,50 @@ def pack(frames: list[Image.Image], out_dir: Path, *, name: str,
     return manifest
 
 
+def emit_juice(identity: dict, out_path: Path) -> dict:
+    """GSAP-ready interaction-feedback recipe (spec §1.2: juice is runtime
+    transform-space, never baked art). All transforms originate at the stored
+    bottom-center pivot so squash reads as mass planted on the ground.
+    """
+    canvas = identity.get("canvas", {})
+    pivot = identity.get("pivot", {})
+    w, h = canvas.get("w", 1) or 1, canvas.get("h", 1) or 1
+    ox = round(100.0 * pivot.get("x", w / 2) / w, 2)
+    oy = round(100.0 * pivot.get("y", h) / h, 2)
+    origin = f"{ox}% {oy}%"
+    recipe = {
+        "object": identity.get("name"),
+        "pivot": {"x": pivot.get("x"), "y": pivot.get("y"),
+                  "convention": pivot.get("convention", "bottom-center")},
+        "transformOrigin": origin,
+        "hover": {"scale": 1.02, "filter": "brightness(1.08)",
+                  "duration": 0.18, "ease": "power2.out",
+                  "transformOrigin": origin},
+        "press": {"scaleY": 0.92, "scaleX": 1.06,
+                  "duration": 0.09, "ease": "power3.out",
+                  "transformOrigin": origin},
+        "release": {"scaleY": 1.0, "scaleX": 1.0,
+                    "duration": 0.34, "ease": "elastic.out(1, 0.45)",
+                    "transformOrigin": origin},
+        "invalid": {"keyframes": {"x": [-4, 4, -2, 2, 0]},
+                    "duration": 0.3, "ease": "power2.inOut"},
+        "disabled": {"filter": "saturate(0.35) brightness(0.85)",
+                     "duration": 0.15, "ease": "none"},
+    }
+    # emissive states get a pulse recipe bound to their glow overlay layer
+    for state, entry in (identity.get("states") or {}).items():
+        if entry.get("overlay"):
+            recipe.setdefault("emissive", {})[state] = {
+                "layer": entry["overlay"], "blend": entry.get("blend", "screen"),
+                "pulse": {"opacity": [1.0, 0.72, 1.0], "duration": 2.4,
+                          "repeat": -1, "ease": "sine.inOut"},
+            }
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(recipe, indent=1) + "\n")
+    return recipe
+
+
 def export_site_runtime(frames: list[Image.Image], site_dir: Path, name: str) -> dict:
     """CatPlayer-format export: {name}_{i}.png + merged anim.json {frames,w,h}."""
     site_dir = Path(site_dir)

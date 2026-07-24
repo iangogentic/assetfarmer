@@ -169,6 +169,44 @@ def _correct_trapped_spill(rgba: np.ndarray, tinted: np.ndarray, tint: np.ndarra
 
 
 HALO_UNMIX_REACH = 48
+MAGENTA_HUE_BAND = (280.0, 340.0)   # degrees; key-adjacent hues
+MAGENTA_SUBJECT_FRACTION = 0.02     # >2% of clean subject px in-band => genuine color
+
+
+def subject_magenta_fraction(image: Image.Image,
+                             key: tuple[int, int, int] = MAGENTA) -> float:
+    """Fraction of CLEAN subject pixels whose hue is magenta-adjacent.
+
+    "Clean" = visible (alpha > 128) and NOT strongly key-tinted (those are the
+    residual halo itself and must not vote). A subject that genuinely wears
+    pink/magenta shows up here; an emissive halo artifact does not.
+    """
+    rgba = np.asarray(image.convert("RGBA"), dtype=np.float64)
+    tint = _key_tint_score(rgba[..., :3], key)
+    clean = (rgba[..., 3] > 128) & (tint < SPILL_MIN_TINT)
+    if not clean.any():
+        return 0.0
+    rgb = rgba[..., :3][clean] / 255.0
+    mx = rgb.max(axis=-1)
+    mn = rgb.min(axis=-1)
+    delta = mx - mn
+    sat = np.where(mx > 0, delta / np.maximum(mx, 1e-9), 0.0)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    hue = np.zeros(len(rgb))
+    nz = delta > 1e-9
+    rmax = nz & (mx == r)
+    gmax = nz & (mx == g) & ~rmax
+    bmax = nz & (mx == b) & ~rmax & ~gmax
+    hue[rmax] = (60.0 * ((g - b)[rmax] / delta[rmax])) % 360.0
+    hue[gmax] = 60.0 * ((b - r)[gmax] / delta[gmax]) + 120.0
+    hue[bmax] = 60.0 * ((r - g)[bmax] / delta[bmax]) + 240.0
+    # sat threshold is LOW on purpose: genuinely pink subjects at sat high
+    # enough to matter are usually already above the strong-tint cut (and thus
+    # excluded from "clean"); what remains of a pink shirt is its lower-sat
+    # gradation, which is exactly the signal that the color is content
+    in_band = ((hue >= MAGENTA_HUE_BAND[0]) & (hue <= MAGENTA_HUE_BAND[1])
+               & (sat > 0.15) & (mx > 0.20))
+    return float(in_band.mean())
 
 
 def remove_chroma_background_adaptive(
@@ -184,12 +222,26 @@ def remove_chroma_background_adaptive(
     `residual_limit` strongly-tinted pixels, retry with a deep unmix reach and
     no in-band depth guard — the blend model then converts the halo into
     despilled color + partial alpha (a translucent glow), which is usually
-    what the artist wanted. The retry is reported, never silent.
+    what the artist wanted.
+
+    Edge-case guard: the deep reach would also EAT a subject that genuinely
+    wears magenta-adjacent colors (pink shirt, purple neon). The retry only
+    triggers when the clean-subject histogram lacks magenta-adjacent hues;
+    otherwise it is skipped and reported — never silent either way.
     """
     out = remove_chroma_background(image, key)
     residual = residual_key_pixels(out, key)
     info = {"mode": "default", "residual": residual}
     if residual > residual_limit:
+        magenta_frac = subject_magenta_fraction(out, key)
+        if magenta_frac > MAGENTA_SUBJECT_FRACTION:
+            print(f"[despill] halo retry SKIPPED: {magenta_frac:.1%} of the clean "
+                  f"subject is magenta-adjacent (genuine subject color, deep unmix "
+                  f"would eat it); residual stays {residual}")
+            info.update({"halo_retry": "skipped",
+                         "reason": "subject contains magenta-adjacent hues",
+                         "subject_magenta_fraction": round(magenta_frac, 4)})
+            return out, info
         retry = remove_chroma_background(
             image, key, unmix_reach=HALO_UNMIX_REACH,
             in_band_unmix_depth=HALO_UNMIX_REACH)
@@ -198,7 +250,8 @@ def remove_chroma_background_adaptive(
             print(f"[despill] halo retry: residual {residual} -> {retry_residual} "
                   f"(deep unmix reach {HALO_UNMIX_REACH})")
             return retry, {"mode": "halo-retry", "residual": retry_residual,
-                           "default_residual": residual}
+                           "default_residual": residual,
+                           "subject_magenta_fraction": round(magenta_frac, 4)}
     return out, info
 
 

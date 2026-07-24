@@ -150,3 +150,128 @@ def validate(frames: list[Image.Image], torso_jitter_px: list[float],
                         f"{'PASS' if report['pass'] else 'FAIL'}")
     gif_preview(frames, out_dir / "preview.gif", fps=fps)
     return report
+
+
+# --- P3: human/agent review page + curation ----------------------------------
+
+_REVIEW_TEMPLATE = """<!doctype html>
+<meta charset="utf-8">
+<title>review — __NAME__</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#1b1b1f; color:#ddd; font:14px/1.45 system-ui, sans-serif;
+         margin:24px; }
+  h1 { font-size:18px; } h2 { font-size:15px; margin-top:28px; color:#aaa; }
+  .frames { display:flex; flex-wrap:wrap; gap:14px; }
+  .frame { background:
+      repeating-conic-gradient(#464646 0% 25%, #5f5f5f 0% 50%) 0 0/24px 24px;
+      border:2px solid #333; border-radius:6px; padding:6px; text-align:center; }
+  .frame.rejected { outline:3px solid #c33; opacity:.45; }
+  .frame img { display:block; max-width:220px; image-rendering:auto; }
+  .frame label { display:flex; gap:6px; justify-content:center; padding-top:6px;
+      color:#111; background:#ddd; border-radius:4px; margin-top:6px;
+      cursor:pointer; user-select:none; }
+  .wide img { max-width:100%; border:1px solid #333; border-radius:6px; }
+  button { background:#2d6cdf; color:#fff; border:0; border-radius:6px;
+      padding:10px 16px; font-size:14px; cursor:pointer; margin-top:14px; }
+  button:active { transform:translateY(1px); }
+  pre { background:#111; padding:12px; border-radius:6px; overflow-x:auto; }
+  .ok { color:#6c6; }
+</style>
+<h1>__NAME__ — frame review</h1>
+<p>Untick a frame to reject it, then copy <code>curation.json</code> and run:
+<code>farmer apply-curation &lt;run_dir&gt; curation.json</code></p>
+<div class="frames" id="frames">__FRAME_CELLS__</div>
+<h2>animation preview</h2>
+<div class="wide"><img src="preview.gif" alt="gif preview"></div>
+<h2>contact sheet</h2>
+<div class="wide"><img src="contact-sheet.png" alt="contact sheet"></div>
+<button id="copy">copy curation.json</button> <span id="status"></span>
+<pre id="out"></pre>
+<script>
+  const cells = [...document.querySelectorAll('.frame')];
+  function curation() {
+    const keep = [], reject = [];
+    cells.forEach((c, i) =>
+      (c.querySelector('input').checked ? keep : reject).push(i));
+    return JSON.stringify({name: "__NAME__", keep, reject}, null, 1);
+  }
+  function refresh() {
+    cells.forEach(c => c.classList.toggle(
+      'rejected', !c.querySelector('input').checked));
+    document.getElementById('out').textContent = curation();
+  }
+  cells.forEach(c => c.querySelector('input').addEventListener('change', refresh));
+  document.getElementById('copy').addEventListener('click', async () => {
+    const text = curation();
+    const status = document.getElementById('status');
+    try { await navigator.clipboard.writeText(text);
+          status.textContent = 'copied'; status.className = 'ok'; }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      status.textContent = 'copied (fallback)'; status.className = 'ok';
+    }
+  });
+  refresh();
+</script>
+"""
+
+
+def write_review_page(run_dir: Path, manifest: dict) -> Path:
+    """P3 review page: all frames with keep/reject checkboxes + contact sheet +
+    GIF + a client-side 'copy curation.json' button. No server, no deps."""
+    run_dir = Path(run_dir)
+    cells = []
+    for i, fr in enumerate(manifest.get("frames", [])):
+        cells.append(
+            f'<div class="frame"><img src="{fr["file"]}" alt="frame {i}">'
+            f'<label><input type="checkbox" checked> keep f{i}</label></div>')
+    html = (_REVIEW_TEMPLATE
+            .replace("__NAME__", manifest.get("name", "run"))
+            .replace("__FRAME_CELLS__", "\n".join(cells)))
+    out = run_dir / "review.html"
+    out.write_text(html)
+    return out
+
+
+def apply_curation(run_dir: Path, curation_path: Path) -> dict:
+    """Drop rejected frames per curation.json ({"reject":[i,...]}) and repack."""
+    from PIL import Image as _Image
+    from .pack import pack
+    run_dir = Path(run_dir)
+    man_path = run_dir / "manifest.json"
+    if not man_path.is_file():
+        raise FileNotFoundError(f"no manifest.json in {run_dir}")
+    manifest = json.loads(man_path.read_text())
+    curation = json.loads(Path(curation_path).read_text())
+    reject = set(int(i) for i in curation.get("reject", []))
+    if not reject:
+        return {"name": manifest["name"], "kept": len(manifest["frames"]),
+                "rejected": 0, "note": "nothing rejected — no changes made"}
+    n = len(manifest["frames"])
+    bad = [i for i in reject if not 0 <= i < n]
+    if bad:
+        raise ValueError(f"curation rejects out-of-range frames {bad} (run has {n})")
+    keep_frames = [
+        _Image.open(run_dir / fr["file"]).convert("RGBA")
+        for i, fr in enumerate(manifest["frames"]) if i not in reject]
+    if not keep_frames:
+        raise ValueError("curation rejects every frame — refusing to produce an "
+                         "empty animation")
+    # clear stale frame files, then repack under the same name
+    for fr in manifest["frames"]:
+        p = run_dir / fr["file"]
+        if p.is_file():
+            p.unlink()
+    new_manifest = pack(keep_frames, run_dir, name=manifest["name"],
+                        fps=manifest.get("fps", 8.0), loop=manifest.get("loop", True))
+    contact_sheet(keep_frames, run_dir / "contact-sheet.png",
+                  label=f"{manifest['name']} | curated: kept {len(keep_frames)}/{n}")
+    gif_preview(keep_frames, run_dir / "preview.gif", fps=manifest.get("fps", 8.0))
+    write_review_page(run_dir, new_manifest)
+    result = {"name": manifest["name"], "kept": len(keep_frames),
+              "rejected": sorted(reject), "frames_before": n}
+    (run_dir / "curation-applied.json").write_text(json.dumps(result, indent=1))
+    return result

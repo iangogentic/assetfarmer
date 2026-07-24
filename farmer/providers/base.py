@@ -11,6 +11,12 @@ class GenerationError(RuntimeError):
     pass
 
 
+class ProviderUnavailable(GenerationError):
+    """Raised at provider SELECTION time (constructor) when a provider's
+    prerequisites are missing — CLI absent, API key env var unset. Never raised
+    mid-pipeline: if you got a Provider instance, it is usable."""
+
+
 @dataclass
 class Capabilities:
     refs: bool = False          # can attach reference images

@@ -6,6 +6,12 @@ Subcommands:
   environment  cut a plate into parallax planes + inpainted base
   cutout       single frame: (generate ->) despill -> RGBA PNG
   brief        emit a Dreamina/Seedance i2v handoff for locomotion
+  adopt        migrate pipeline output into the characters/objects/scenes registry
+  state        generate a semantic state for a registered object (composite-back)
+  transition   generate an endpoint-locked transition strip between two states
+  scenevar     generate a scene variant plate + extract its lighting overlay
+  apply-curation  drop review-rejected frames from a run and repack
+  selfcheck    run the deterministic test suite (tests/run_tests.py)
 """
 
 from __future__ import annotations
@@ -63,11 +69,85 @@ def cmd_object(args) -> int:
 def cmd_environment(args) -> int:
     from .layers import composite_check, cut_planes
     regions = json.loads(Path(args.regions).read_text())
-    manifest = cut_planes(Path(args.plate), regions, Path(args.out))
+    manifest = cut_planes(Path(args.plate), regions, Path(args.out), refine=args.refine)
     check = composite_check(Path(args.out))
     _print({"planes": [p["name"] for p in manifest["planes"]],
-            "out": args.out, "composite_check": check})
+            "out": args.out, "refine": args.refine, "composite_check": check})
     return 0
+
+
+def cmd_adopt(args) -> int:
+    from . import registry
+    root = Path(args.root)
+    if args.kind == "character":
+        p = registry.adopt_character(root, args.name, Path(args.anchor),
+                                     Path(args.runs) if args.runs else None, args.style)
+    elif args.kind == "object":
+        p = registry.adopt_object(root, args.name, Path(args.anchor),
+                                  Path(args.runs) if args.runs else None, args.style,
+                                  idle_state=args.idle_state)
+    else:
+        p = registry.adopt_scene(root, args.name, Path(args.plate),
+                                 Path(args.planes) if args.planes else None, args.style)
+    _print({"adopted": args.name, "kind": args.kind, "identity": str(p)})
+    return 0
+
+
+def _find_asset(args):
+    from .registry import find_asset
+    return find_asset(Path(args.root), args.name)
+
+
+def cmd_state(args) -> int:
+    from .states import run_state
+    region = tuple(int(v) for v in args.region.split(",")) if args.region else None
+    report = run_state(
+        provider=_provider(args), asset=_find_asset(args), to_state=args.to,
+        delta=args.delta or f"the object switched to its {args.to} state",
+        from_state=getattr(args, "from"), subject=args.subject or "",
+        style=args.style, style_ref=Path(args.style_ref) if args.style_ref else None,
+        region=region, emissive=args.emissive, pick=args.pick,
+        slice_mode=args.slice_mode)
+    _print(report)
+    return 0 if report["pass"] else 2
+
+
+def cmd_transition(args) -> int:
+    from .states import run_transition
+    report = run_transition(
+        provider=_provider(args), asset=_find_asset(args),
+        from_state=args.from_state, to_state=args.to_state,
+        frames=args.frames, fps=args.fps, delta=args.delta or "",
+        subject=args.subject or "", style=args.style,
+        style_ref=Path(args.style_ref) if args.style_ref else None,
+        slice_mode=args.slice_mode)
+    _print(report)
+    return 0 if report["pass"] else 2
+
+
+def cmd_scenevar(args) -> int:
+    from .scenes import run_scenevar
+    report = run_scenevar(
+        provider=_provider(args), asset=_find_asset(args), variant=args.variant,
+        delta=args.delta or "", style=args.style,
+        strengths=tuple(float(s) for s in args.strengths.split(",")))
+    _print(report)
+    return 0 if report["pass"] else 2
+
+
+def cmd_apply_curation(args) -> int:
+    from .qa import apply_curation
+    _print(apply_curation(Path(args.run_dir), Path(args.curation)))
+    return 0
+
+
+def cmd_selfcheck(args) -> int:
+    import subprocess
+    runner = Path(__file__).resolve().parent.parent / "tests" / "run_tests.py"
+    if not runner.is_file():
+        raise SystemExit(f"test runner not found: {runner}")
+    proc = subprocess.run([sys.executable, str(runner)])
+    return proc.returncode
 
 
 def cmd_cutout(args) -> int:
@@ -99,10 +179,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     def common(sp, provider=True):
         if provider:
-            sp.add_argument("--provider", default="codex")
+            sp.add_argument("--provider", default="auto",
+                            help="codex|gemini|openai|fal|auto (auto = first available "
+                                 "in that chain; availability checked at selection time)")
         sp.add_argument("--out", required=True, help="output root directory")
         sp.add_argument("--style", default="", help="art style text for the prompt")
         sp.add_argument("--style-ref", default=None, help="style reference image path")
+
+    def registry_common(sp):
+        sp.add_argument("--provider", default="auto")
+        sp.add_argument("--root", default=".", help="registry root (holds characters/ objects/ scenes/)")
+        sp.add_argument("--style", default="", help="art style text for the prompt")
+        sp.add_argument("--style-ref", default=None, help="style reference image path")
+        sp.add_argument("--subject", default=None, help="subject description override")
+        sp.add_argument("--slice-mode", choices=["components", "grid"], default="components")
 
     def strip_common(sp):
         common(sp)
@@ -132,7 +222,62 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--plate", required=True)
     sp.add_argument("--regions", required=True, help="JSON file of named bbox regions")
     sp.add_argument("--out", required=True)
+    sp.add_argument("--refine", choices=["rect", "silhouette"], default="rect",
+                    help="cut mode: feathered rectangle (fallback) or color-guided "
+                         "silhouette; per-region 'refine' key overrides")
     sp.set_defaults(fn=cmd_environment)
+
+    sp = sub.add_parser("adopt", help="migrate pipeline output into the registry")
+    sp.add_argument("kind", choices=["character", "object", "scene"])
+    sp.add_argument("name")
+    sp.add_argument("--root", default=".", help="registry root")
+    sp.add_argument("--anchor", default=None, help="accepted RGBA anchor (character/object)")
+    sp.add_argument("--runs", default=None, help="existing run dir (canvas.json + action subdirs)")
+    sp.add_argument("--plate", default=None, help="master plate (scene)")
+    sp.add_argument("--planes", default=None, help="existing planes output dir (scene)")
+    sp.add_argument("--style", default=None, help="style pointer, e.g. styles/clay-building")
+    sp.add_argument("--idle-state", default="idle", help="name for the anchor's state")
+    sp.set_defaults(fn=cmd_adopt)
+
+    sp = sub.add_parser("state", help="generate a semantic object state (composite-back)")
+    sp.add_argument("name", help="registered object name")
+    sp.add_argument("--to", required=True, help="new state name (on/off/open/broken...)")
+    sp.add_argument("--from", dest="from", default="idle", help="base state (default idle)")
+    sp.add_argument("--delta", default=None, help="what changes, e.g. 'the bulb is lit...'")
+    sp.add_argument("--region", default=None, help="declared change region x,y,w,h "
+                                                   "(default: auto-detected diff region)")
+    sp.add_argument("--emissive", action="store_true",
+                    help="also extract a screen-blend glow overlay vs the base state")
+    sp.add_argument("--pick", type=int, default=None, help="force candidate cell index")
+    registry_common(sp)
+    sp.set_defaults(fn=cmd_state)
+
+    sp = sub.add_parser("transition", help="endpoint-locked transition strip")
+    sp.add_argument("name", help="registered object name")
+    sp.add_argument("from_state")
+    sp.add_argument("to_state")
+    sp.add_argument("--frames", type=int, default=4)
+    sp.add_argument("--fps", type=float, default=12.0)
+    sp.add_argument("--delta", default=None, help="describe the physical change")
+    registry_common(sp)
+    sp.set_defaults(fn=cmd_transition)
+
+    sp = sub.add_parser("scenevar", help="scene variant plate + lighting overlay")
+    sp.add_argument("name", help="registered scene name")
+    sp.add_argument("variant", help="variant name (night/dusk/...)")
+    sp.add_argument("--delta", default=None, help="variant description override")
+    sp.add_argument("--strengths", default="0.5,1.0",
+                    help="overlay strengths for the comparison strip")
+    registry_common(sp)
+    sp.set_defaults(fn=cmd_scenevar)
+
+    sp = sub.add_parser("apply-curation", help="drop rejected frames + repack")
+    sp.add_argument("run_dir")
+    sp.add_argument("curation", help="curation.json copied from review.html")
+    sp.set_defaults(fn=cmd_apply_curation)
+
+    sp = sub.add_parser("selfcheck", help="run the deterministic test suite")
+    sp.set_defaults(fn=cmd_selfcheck)
 
     sp = sub.add_parser("cutout", help="single-frame despilled RGBA")
     common(sp)

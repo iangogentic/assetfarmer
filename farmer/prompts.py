@@ -75,6 +75,105 @@ def build_sheet_prompt(*, subject: str, action: str, rows: int, cols: int,
     return "\n\n".join(parts)
 
 
+_STRICT_SHEET_RULES = (
+    "STRICT RULES:\n"
+    "- The background is 100% solid flat magenta #FF00FF everywhere. No gradients, no "
+    "vignette, no shadows on the background, no floor.\n"
+    "- No borders, lines, or frames between cells; the cells are invisible.\n"
+    "- Identical object identity, colors, materials, and details in every cell.\n"
+    "- Same camera angle and camera distance in every cell; the object's scale, position "
+    "within its cell, and silhouette outline stay EXACTLY as in the reference template.\n"
+    "- Nothing may touch or cross a cell edge.\n"
+    "- No light bloom, halo, glow gradient, cast light, or shadow may be painted onto the "
+    "magenta background. Brightness changes happen only on the object's own surfaces "
+    "(a lit bulb glows on the bulb and shade surfaces, never onto the background).\n"
+    "- No text, labels, watermarks, or UI.")
+
+
+def build_state_prompt(*, subject: str, state: str, delta: str,
+                       rows: int, cols: int, style: str = "",
+                       ref_notes: str = "") -> str:
+    """Prompt for an object semantic-state sheet: every cell = the SAME new state.
+
+    Co-generating the state in all cells of one canvas forces identity; the
+    pipeline then picks the best cell and composites the anchor back outside
+    the change region.
+    """
+    n = rows * cols
+    parts = [
+        f"An object state sheet: a {rows}x{cols} grid ({n} equal invisible cells) showing "
+        f"the SAME object in the SAME new state in every cell.",
+        f"Object: {subject}.",
+        f"New state: {state} — {delta}.",
+    ]
+    if style:
+        parts.append(f"Art style: {style}.")
+    if ref_notes:
+        parts.append(ref_notes)
+    parts.append(
+        "The last reference image is the object's current state tiled into every cell at "
+        "the exact intended scale and position. Repaint each cell with ONLY this change: "
+        f"{delta}. Everything else — outline, proportions, materials, colors, camera, "
+        "position in the cell — must stay EXACTLY as in the reference template. "
+        "Do not move, rotate, resize, restyle, or redesign the object.")
+    parts.append(_STRICT_SHEET_RULES)
+    return "\n\n".join(parts)
+
+
+def build_transition_prompt(*, subject: str, from_state: str, to_state: str,
+                            rows: int, cols: int, frames: int,
+                            cell_scripts: list[str], style: str = "",
+                            ref_notes: str = "") -> str:
+    """Prompt for a transition strip: first cell = from-state, last = to-state,
+    middle cells = the choreographed in-betweens."""
+    n = rows * cols
+    lines = []
+    for i, script in enumerate(cell_scripts):
+        r, c = divmod(i, cols)
+        lines.append(f"- Row {r + 1}, column {c + 1} (frame {i + 1}): {script}")
+    parts = [
+        f"An object transition sheet: a {rows}x{cols} grid ({n} equal invisible cells) of "
+        f"the SAME object animating from state '{from_state}' to state '{to_state}' in "
+        f"{frames} consecutive frames.",
+        f"Object: {subject}.",
+    ]
+    if style:
+        parts.append(f"Art style: {style}.")
+    if ref_notes:
+        parts.append(ref_notes)
+    parts.append(
+        "The last reference image is a template with the actual endpoint states already "
+        "placed: the FIRST cell shows the true starting state and the LAST cell shows the "
+        "true ending state, each at the exact intended scale and position. Reproduce those "
+        "two endpoint cells EXACTLY as given, and paint only the in-between cells as a "
+        "smooth, evenly spaced progression between them. The object never moves, rotates, "
+        "or changes scale — only the transitioning parts change.")
+    parts.append("Frame-by-frame (read row by row, left to right):\n" + "\n".join(lines))
+    parts.append(_STRICT_SHEET_RULES)
+    return "\n\n".join(parts)
+
+
+def build_scene_variant_prompt(*, variant: str, delta: str,
+                               keep_clauses: list[str], style: str = "",
+                               size: tuple[int, int] | None = None) -> str:
+    """Prompt for an edit-ref scene variant pass (anchor plate as reference)."""
+    parts = [
+        "Repaint the referenced scene image as a variant of itself. The reference image "
+        "is the canonical master plate; this generation is an edit of it, not a new scene.",
+        f"Variant: {variant} — {delta}.",
+    ]
+    if style:
+        parts.append(f"Art style: {style}.")
+    keep = "\n".join(f"- {c}" for c in keep_clauses)
+    parts.append("KEEP (verbatim requirements):\n" + keep)
+    if size:
+        parts.append(f"The output canvas is exactly {size[0]}x{size[1]} pixels, "
+                     "framed identically to the reference.")
+    parts.append("No text, labels, watermarks, or UI. Do not add, remove, or move any "
+                 "object; only the lighting, palette, and mood change.")
+    return "\n\n".join(parts)
+
+
 def build_master_prompt(*, subject: str, style: str = "", pose: str = "standing idle, "
                         "relaxed neutral stance, arms at sides, facing the viewer",
                         ref_notes: str = "") -> str:

@@ -24,11 +24,12 @@ _GRIDS = {2: (2, 2), 3: (2, 2), 4: (2, 2), 5: (2, 3), 6: (2, 3),
 def grid_for_frames(frames: int) -> tuple[int, int]:
     if frames < 2:
         raise ValueError("grid sheets need >= 2 frames (use cutout mode for 1)")
-    if frames in _GRIDS:
-        return _GRIDS[frames]
     if frames > 16:
         raise ValueError(f"{frames} frames unsupported; max 16 per sheet")
-    return _GRIDS[frames + 1]
+    for n in range(frames, 17):
+        if n in _GRIDS:
+            return _GRIDS[n]
+    raise ValueError(f"no grid for {frames} frames")  # unreachable
 
 
 def sheet_size_for_grid(rows: int, cols: int) -> tuple[int, int]:
@@ -60,6 +61,53 @@ def build_layout_guide(rows: int, cols: int, cell_w: int, cell_h: int,
         Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         img.save(out_path)
     return img
+
+
+def build_tiled_sheet(cells: list[Image.Image], rows: int, cols: int,
+                      cell_w: int, cell_h: int, *,
+                      subject_height_ratio: float = 0.66,
+                      subject_width_ratio: float = 0.72,
+                      feet_ratio: float = 0.84,
+                      out_path: Path | None = None) -> tuple[Image.Image, dict]:
+    """Anchor-tile a DIFFERENT image into each cell (state/transition sheets).
+
+    All cells share ONE transform (scale + placement computed from the first
+    image's subject bbox) so registered same-canvas state images stay pixel-
+    registered across cells. Returns (sheet, placement) where placement maps
+    sheet-cell coordinates back to source-canvas coordinates:
+      {"scale": s, "offset_x": per-cell x of source (0,0), "offset_y": ...}
+    """
+    if len(cells) != rows * cols:
+        raise ValueError(f"need {rows * cols} cell images, got {len(cells)}")
+    first = cells[0].convert("RGBA")
+    bbox = first.getbbox()
+    if not bbox:
+        raise ValueError("first cell image has empty alpha")
+    bw, bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    scale = min((cell_h * subject_height_ratio) / bh,
+                (cell_w * subject_width_ratio) / bw)
+    feet_y = round(cell_h * feet_ratio)
+    # placement of the SOURCE CANVAS origin inside a cell, via the first
+    # image's bbox: bbox center goes to cell x-center, bbox bottom to feet line
+    px = cell_w / 2 - (bbox[0] + bw / 2) * scale
+    py = feet_y - bbox[3] * scale
+    canvas = Image.new("RGBA", (cols * cell_w, rows * cell_h), (*MAGENTA, 255))
+    for i, im in enumerate(cells):
+        im = im.convert("RGBA")
+        if im.size != first.size:
+            raise ValueError("all cell images must share one canvas (registered states)")
+        sw = max(1, round(im.width * scale))
+        sh = max(1, round(im.height * scale))
+        scaled = im.resize((sw, sh), Image.Resampling.LANCZOS)
+        r, c = divmod(i, cols)
+        canvas.alpha_composite(scaled, (round(c * cell_w + px), round(r * cell_h + py)))
+    result = canvas.convert("RGB")
+    if out_path:
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+        result.save(out_path)
+    placement = {"scale": scale, "offset_x": px, "offset_y": py,
+                 "source_size": [first.width, first.height]}
+    return result, placement
 
 
 def build_anchor_sheet(master: Image.Image, rows: int, cols: int,

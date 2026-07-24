@@ -15,7 +15,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .base import Capabilities, GenerationError, Provider
+from .base import Capabilities, GenerationError, Provider, ProviderUnavailable
 
 DEFAULT_SCRIPT = os.environ.get(
     "FARMER_CODEX_IMAGE_SCRIPT",
@@ -34,7 +34,9 @@ class CodexProvider(Provider):
         self.script = script or DEFAULT_SCRIPT
         self.timeout_s = timeout_s
         if not Path(self.script).is_file():
-            raise GenerationError(f"codex-image dispatch script not found: {self.script}")
+            raise ProviderUnavailable(
+                f"codex: dispatch script not found at {self.script} — set "
+                f"FARMER_CODEX_IMAGE_SCRIPT or pick another provider.")
 
     def _call_once(self, prompt: str, out_path: Path, size: tuple[int, int],
                    refs: list[Path]) -> Path:

@@ -124,8 +124,10 @@ def run_strip(*, provider, name: str, action: str, frames: int,
     report = validate(frames_out, result.torso_jitter_px, frames, run_dir,
                       fps=fps, name=f"{name}/{action_slug}")
 
-    # 7. pack
+    # 7. pack + review page (P3)
     manifest = pack(frames_out, run_dir, name=f"{name}-{action_slug}", fps=fps, loop=True)
+    from .qa import write_review_page
+    write_review_page(run_dir, manifest)
     if site_export:
         export_site_runtime(frames_out, site_export, f"{name}_{action_slug}")
 
