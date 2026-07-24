@@ -70,12 +70,19 @@ def inpaint(plate: np.ndarray, hole: np.ndarray, *, blur: float = 1.5,
         img[newly] = acc[newly] / cnt[newly][..., None]
         kf[newly] = 1.0
     out = np.clip(img, 0, 255).astype(np.uint8)
-    # soften the filled area so streaks from directional fill are less visible
+    # The neighbor-mean fill leaves directional streaks over large holes.
+    # Blend a heavily blurred version into the hole INTERIOR (edges keep the
+    # neighbor-matched fill so the seam stays invisible).
     if blur > 0 and hole.any():
-        blurred = np.asarray(Image.fromarray(out).filter(ImageFilter.GaussianBlur(blur)))
-        grow = Image.fromarray((hole * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
-        hole_grown = np.asarray(grow) > 0
-        out[hole_grown] = blurred[hole_grown]
+        big = np.asarray(Image.fromarray(out).filter(ImageFilter.GaussianBlur(18)),
+                         dtype=np.float32)
+        interior = Image.fromarray((hole * 255).astype(np.uint8)).filter(
+            ImageFilter.MinFilter(9))  # erode ~4px
+        w = np.asarray(interior.filter(ImageFilter.GaussianBlur(6)),
+                       dtype=np.float32) / 255.0
+        w[~hole] = 0.0
+        blended = out.astype(np.float32) * (1 - w[..., None]) + big * w[..., None]
+        out = np.clip(blended, 0, 255).astype(np.uint8)
     return out
 
 
