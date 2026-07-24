@@ -355,8 +355,13 @@ def cut_planes(plate_path: Path, regions: list[dict], out_dir: Path,
     base = inpaint(plate, hole_total)
     Image.fromarray(base).save(out_dir / "base-plate.png", optimize=True)
 
+    # keep the manifest portable: no absolute paths from this machine
+    try:
+        src_portable = str(Path(plate_path).resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        src_portable = Path(plate_path).name
     manifest = {
-        "source": str(plate_path),
+        "source": src_portable,
         "plate_size": {"w": w, "h": h},
         "base": "base-plate.png",
         "base_parallax": 0.1,
@@ -366,11 +371,16 @@ def cut_planes(plate_path: Path, regions: list[dict], out_dir: Path,
     return manifest
 
 
-def composite_check(out_dir: Path) -> dict:
+def composite_check(out_dir: Path, source: Path | None = None) -> dict:
     """Recomposite base + planes and diff against the source plate."""
     out_dir = Path(out_dir)
     manifest = json.loads((out_dir / "planes.json").read_text())
-    src = np.asarray(Image.open(manifest["source"]).convert("RGB"), dtype=np.int16)
+    src_path = Path(source) if source else Path(manifest["source"])
+    if not src_path.exists():
+        raise FileNotFoundError(
+            f"source plate {src_path} not found — pass source= explicitly "
+            "(planes.json stores a portable, not absolute, path)")
+    src = np.asarray(Image.open(src_path).convert("RGB"), dtype=np.int16)
     comp = Image.open(out_dir / manifest["base"]).convert("RGBA")
     for e in manifest["planes"]:
         layer = Image.open(out_dir / e["file"]).convert("RGBA")

@@ -12,6 +12,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import MAGENTA
+from . import portable_path as _portable_path
 from .align import (align_frames, load_canvas_lock, merge_canvas_box, save_canvas_lock)
 from .choreograph import choreograph, is_locomotion
 from .despill import remove_chroma_background, remove_chroma_background_adaptive
@@ -133,7 +134,7 @@ def run_strip(*, provider, name: str, action: str, frames: int,
 
     report["despill"] = despill_info
     report["manifest"] = manifest["name"]
-    report["run_dir"] = str(run_dir)
+    report["run_dir"] = _portable_path(run_dir)
     return report
 
 

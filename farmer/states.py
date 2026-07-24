@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from . import portable_path as _portable
+
 from .composite import (auto_change_region, composite_back, extract_glow,
                         register_to_anchor, save_png, verify_outside_region)
 from .despill import remove_chroma_background_adaptive
@@ -164,7 +166,7 @@ def run_state(*, provider, asset: Path, to_state: str, delta: str,
         "picked_cell": chosen["index"], "changed_px": chosen["changed_px"],
         "candidates_changed_px": [c["changed_px"] for c in candidates],
         "outside_region": verify, "despill": despill_info,
-        "emissive": emissive, "run_dir": str(run_dir),
+        "emissive": emissive, "run_dir": _portable(run_dir),
         "pass": verify["identical_outside_region"],
     }
     (run_dir / "state-report.json").write_text(json.dumps(report, indent=1))
@@ -304,7 +306,7 @@ def run_transition(*, provider, asset: Path, from_state: str, to_state: str,
         "frames": frames, "fps": fps, "region": list(region),
         "endpoints_locked": True,
         "outside_region_ok": all(c["identical_outside_region"] for c in checks),
-        "despill": despill_info, "run_dir": str(run_dir),
+        "despill": despill_info, "run_dir": _portable(run_dir),
         "pass": True,
     }
     (run_dir / "transition-report.json").write_text(json.dumps(report, indent=1))

@@ -70,7 +70,7 @@ def cmd_environment(args) -> int:
     from .layers import composite_check, cut_planes
     regions = json.loads(Path(args.regions).read_text())
     manifest = cut_planes(Path(args.plate), regions, Path(args.out), refine=args.refine)
-    check = composite_check(Path(args.out))
+    check = composite_check(Path(args.out), source=Path(args.plate))
     _print({"planes": [p["name"] for p in manifest["planes"]],
             "out": args.out, "refine": args.refine, "composite_check": check})
     return 0

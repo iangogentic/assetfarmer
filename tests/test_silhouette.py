@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory() as tmp:
     a = np.asarray(lamp_layer)[..., 3]
     assert (a == 0).any(), "silhouette layer must carve inside its bbox"
     # recomposite still reproduces the source plate
-    check = composite_check(out / "sil")
+    check = composite_check(out / "sil", source=plate_path)
     assert check["mean_abs_diff"] < 1.0, check
 
     # pure rect mode unchanged (fallback flag)

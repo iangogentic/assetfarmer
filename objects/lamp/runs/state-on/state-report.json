@@ -27,6 +27,6 @@
   "residual": 0
  },
  "emissive": true,
- "run_dir": "/Users/iangreenberg/Desktop/assetfarmer/objects/lamp/runs/state-on",
+ "run_dir": "objects/lamp/runs/state-on",
  "pass": true
 }
