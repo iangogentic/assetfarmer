@@ -33,6 +33,12 @@ with tempfile.TemporaryDirectory() as tmp:
     res = apply_curation(run, cur)
     assert res["rejected"] == 0 or res.get("note")
 
+    # seed a pre-curation validation.json so re-validation is observable
+    from farmer.qa import validate
+    validate(frames, [0.0, 0.5, 0.6, 0.7], 4, run, fps=8.0, name="probe")
+    stale = json.loads((run / "validation.json").read_text())
+    assert stale["frames_found"] == 4
+
     # reject frames 1 and 3 -> repacked run has 2 frames
     cur.write_text(json.dumps({"keep": [0, 2], "reject": [1, 3]}))
     res = apply_curation(run, cur)
@@ -44,6 +50,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(list((run / "frames").glob("*.png"))) == 2
     assert (run / "curation-applied.json").is_file()
     assert (run / "review.html").is_file(), "review page regenerated after curation"
+    # validation.json must describe the curated set, not the original run
+    reval = json.loads((run / "validation.json").read_text())
+    assert reval["frames_found"] == 2 and reval["frames_declared"] == 2, \
+        "apply-curation must re-validate the repacked frames"
+    assert len(reval["per_frame"]) == 2
+    assert reval["per_frame"][1]["torso_motion_px"] == 0.6, \
+        "torso motion carried over for kept frames"
+    assert "curated: kept 2/4" in reval.get("note", "")
+    assert "revalidated_pass" in res
 
     # out-of-range and reject-everything are refused
     cur.write_text(json.dumps({"reject": [7]}))

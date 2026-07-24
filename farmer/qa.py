@@ -104,7 +104,7 @@ def gif_preview(frames: list[Image.Image], out_path: Path, fps: float = 8.0,
 
 def validate(frames: list[Image.Image], torso_jitter_px: list[float],
              declared: int, out_dir: Path, *, fps: float = 8.0,
-             name: str = "run") -> dict:
+             name: str = "run", note: str = "") -> dict:
     """Write validation.json + contact sheet + GIF; return the report dict."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -144,10 +144,14 @@ def validate(frames: list[Image.Image], torso_jitter_px: list[float],
         },
     }
     report["pass"] = all(report["checks"].values())
+    if note:
+        report["note"] = note
     (out_dir / "validation.json").write_text(json.dumps(report, indent=1))
-    contact_sheet(frames, out_dir / "contact-sheet.png",
-                  label=f"{name} | jitter {max_jitter:.1f}px | residual {residual_total}px | "
-                        f"{'PASS' if report['pass'] else 'FAIL'}")
+    label = (f"{name} | jitter {max_jitter:.1f}px | residual {residual_total}px | "
+             f"{'PASS' if report['pass'] else 'FAIL'}")
+    if note:
+        label += f" | {note}"
+    contact_sheet(frames, out_dir / "contact-sheet.png", label=label)
     gif_preview(frames, out_dir / "preview.gif", fps=fps)
     return report
 
@@ -180,7 +184,7 @@ _REVIEW_TEMPLATE = """<!doctype html>
 </style>
 <h1>__NAME__ — frame review</h1>
 <p>Untick a frame to reject it, then copy <code>curation.json</code> and run:
-<code>farmer apply-curation &lt;run_dir&gt; curation.json</code></p>
+<code>python3 -m farmer apply-curation &lt;run_dir&gt; curation.json</code></p>
 <div class="frames" id="frames">__FRAME_CELLS__</div>
 <h2>animation preview</h2>
 <div class="wide"><img src="preview.gif" alt="gif preview"></div>
@@ -265,13 +269,29 @@ def apply_curation(run_dir: Path, curation_path: Path) -> dict:
         p = run_dir / fr["file"]
         if p.is_file():
             p.unlink()
+    fps = manifest.get("fps", 8.0)
     new_manifest = pack(keep_frames, run_dir, name=manifest["name"],
-                        fps=manifest.get("fps", 8.0), loop=manifest.get("loop", True))
-    contact_sheet(keep_frames, run_dir / "contact-sheet.png",
-                  label=f"{manifest['name']} | curated: kept {len(keep_frames)}/{n}")
-    gif_preview(keep_frames, run_dir / "preview.gif", fps=manifest.get("fps", 8.0))
+                        fps=fps, loop=manifest.get("loop", True))
+    # re-validate the curated set so validation.json / contact-sheet / preview
+    # never describe the pre-curation frames (torso motion is carried over from
+    # the original report — it is informational and not recomputable post-hoc)
+    torso = [0.0] * len(keep_frames)
+    val_path = run_dir / "validation.json"
+    if val_path.is_file():
+        try:
+            old = json.loads(val_path.read_text())
+            per = old.get("per_frame", [])
+            if len(per) == n:
+                torso = [float(per[i].get("torso_motion_px") or 0.0)
+                         for i in range(n) if i not in reject]
+        except (json.JSONDecodeError, ValueError, TypeError):
+            pass
+    report = validate(keep_frames, torso, len(keep_frames), run_dir, fps=fps,
+                      name=manifest["name"],
+                      note=f"curated: kept {len(keep_frames)}/{n}")
     write_review_page(run_dir, new_manifest)
     result = {"name": manifest["name"], "kept": len(keep_frames),
-              "rejected": sorted(reject), "frames_before": n}
+              "rejected": sorted(reject), "frames_before": n,
+              "revalidated_pass": report["pass"]}
     (run_dir / "curation-applied.json").write_text(json.dumps(result, indent=1))
     return result
