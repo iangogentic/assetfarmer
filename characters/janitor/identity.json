@@ -1,0 +1,41 @@
+{
+ "name": "janitor",
+ "kind": "character",
+ "anchor": "anchor.png",
+ "canvas": {
+  "w": 1024,
+  "h": 1024,
+  "cell_w": 512,
+  "cell_h": 512,
+  "canvas_box": [
+   168,
+   127,
+   394,
+   553
+  ]
+ },
+ "pivot": {
+  "x": 476,
+  "y": 920,
+  "convention": "bottom-center"
+ },
+ "footprint": {
+  "x": 274,
+  "y": 821,
+  "w": 368,
+  "h": 99
+ },
+ "sockets": [],
+ "style": null,
+ "animations": {
+  "idle-breathing": {
+   "dir": "runs/idle-breathing",
+   "frames": 5,
+   "fps": 8.0,
+   "frame_size": {
+    "w": 226,
+    "h": 426
+   }
+  }
+ }
+}

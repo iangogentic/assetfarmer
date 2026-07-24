@@ -1,0 +1,47 @@
+{
+ "name": "janitor-idle-breathing",
+ "fps": 8.0,
+ "loop": true,
+ "frame_size": {
+  "w": 226,
+  "h": 426
+ },
+ "atlas": "janitor-idle-breathing-atlas.png",
+ "frames": [
+  {
+   "file": "frames/janitor-idle-breathing_0.png",
+   "x": 0,
+   "y": 0,
+   "w": 226,
+   "h": 426
+  },
+  {
+   "file": "frames/janitor-idle-breathing_1.png",
+   "x": 226,
+   "y": 0,
+   "w": 226,
+   "h": 426
+  },
+  {
+   "file": "frames/janitor-idle-breathing_2.png",
+   "x": 452,
+   "y": 0,
+   "w": 226,
+   "h": 426
+  },
+  {
+   "file": "frames/janitor-idle-breathing_3.png",
+   "x": 0,
+   "y": 426,
+   "w": 226,
+   "h": 426
+  },
+  {
+   "file": "frames/janitor-idle-breathing_4.png",
+   "x": 226,
+   "y": 426,
+   "w": 226,
+   "h": 426
+  }
+ ]
+}
