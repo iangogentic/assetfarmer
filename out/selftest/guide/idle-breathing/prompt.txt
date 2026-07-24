@@ -1,0 +1,24 @@
+A sprite animation sheet: a 2x3 grid (2 rows, 3 columns, 6 equal invisible cells) of the SAME subject in 6 consecutive animation frames of the action: idle breathing.
+
+Subject: a full-body handmade clay figurine of a man: short dark brown curly hair, round wire-rim glasses, navy blue t-shirt, dark charcoal trousers, dark shoes, friendly calm expression.
+
+Art style: handcrafted claymation miniature style: soft matte polymer clay with subtle hand-sculpted surface, warm gentle studio lighting, muted natural palette.
+
+The reference images own the subject's identity and geometry — this generation owns MOTION ONLY. The last reference image is a scale-and-root template: the same accepted master frame repeated in every cell at the exact intended position. Preserve its exact cell locations, camera distance, standing-equivalent anatomical scale, body proportions, foot-contact line, and padding. Change ONLY the pose in each cell per the frame list below. Never zoom, resize, restyle, or redesign the subject. Never reproduce guide boxes, borders, labels, or separators.
+
+Frame-by-frame (read row by row, left to right):
+- Row 1, column 1 (frame 1): neutral relaxed stance, shoulders level, arms hanging naturally, chest at rest
+- Row 1, column 2 (frame 2): inhale begins: chest and shoulders rise very slightly (2-3% of body height), head lifts a hair
+- Row 1, column 3 (frame 3): inhale peak: chest fully lifted, shoulders at their highest, spine slightly extended
+- Row 2, column 1 (frame 4): exhale begins: chest and shoulders ease back down, head settles
+- Row 2, column 2 (frame 5): exhale trough: chest at its lowest, shoulders softly dropped, knees micro-bend
+- Row 2, column 3 (frame 6): settle: returning to the neutral stance, ready to loop back to frame 1
+
+STRICT RULES:
+- The background is 100% solid flat magenta #FF00FF everywhere. No gradients, no vignette, no shadows on the background, no floor, no props other than those described.
+- Exactly 2x3 = 6 cells. No borders, lines, or frames between cells. The cells are invisible; only the magenta background separates the subjects.
+- Identical subject identity, colors, materials, outfit, and details in every cell.
+- Same camera angle and camera distance in every cell; the subject's anatomical scale is constant — natural pose changes may alter the silhouette but never the body size.
+- The subject stays centered in its cell inside the central 70% safe area with generous magenta margin on all four sides. Nothing — no limb, hair, prop, glow, or particle — may touch or cross a cell edge.
+- Every cell's subject is fully separated from its neighbors by pure magenta.
+- No text, no labels, no watermarks, no UI, no speech bubbles.
