@@ -1,5 +1,17 @@
 # Changelog
 
+## P4.1 — verification fixes (2026-07)
+
+- `pyproject.toml` with a `farmer` console script (`pip install -e .` installs
+  pillow+numpy and the command); `python3 -m farmer` still works dep-only.
+- `farmer apply-curation` now **re-validates** the curated set: fresh
+  validation.json / contact sheet / preview for the kept frames (torso motion
+  carried over, informational), `revalidated_pass` in the result. Previously
+  the pre-curation validation.json survived the repack, stale.
+- `review.html` instruction uses the always-runnable `python3 -m farmer …`
+  form; README quickstart uses `python3 -m pip` (stock-macOS-safe).
+- Repository made public at github.com/iangogentic/assetfarmer.
+
 ## P4 — packaging (2026-07)
 
 - Public-repo polish: README with embedded demos (`docs/media/`), MIT LICENSE,
