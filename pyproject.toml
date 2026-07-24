@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "assetfarmer"
+version = "0.1.0"
+description = "Game/web-ready visual assets — characters, live objects, environments — agent does the creative work, deterministic Pillow+numpy does the pixel work"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["pillow", "numpy"]
+
+[project.urls]
+Homepage = "https://github.com/iangogentic/assetfarmer"
+
+[project.scripts]
+farmer = "farmer.cli:main"
+
+[tool.setuptools]
+packages = ["farmer", "farmer.providers"]

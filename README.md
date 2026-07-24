@@ -63,7 +63,9 @@ into the art.
 
 ```bash
 git clone https://github.com/iangogentic/assetfarmer && cd assetfarmer
-pip install pillow numpy
+python3 -m pip install -e .   # installs pillow + numpy and the `farmer` command
+# (no install? `python3 -m pip install pillow numpy` and use `python3 -m farmer`
+#  instead of `farmer` everywhere — the two are interchangeable)
 
 # deterministic self-test (no AI calls, ~4s)
 python3 -m farmer selfcheck
@@ -118,7 +120,7 @@ parallax speeds plus a recomposite diff check.
 | Transitions | `farmer transition` | endpoint-locked strips — first/last frames are the *actual* state pixels |
 | Scene variants | `farmer scenevar` | night/dusk plate + reusable multiply/screen overlay maps (one gen → baked plate AND a tweenable lighting rig) |
 | Juice | automatic | `juice.json`: GSAP-ready hover/press/release/invalid/disabled anchored to the pivot; interaction states never baked as art |
-| Review loop | `farmer apply-curation` | self-contained `review.html` per run: keep/reject checkboxes → curation.json → repack |
+| Review loop | `farmer apply-curation` | self-contained `review.html` per run: keep/reject checkboxes → curation.json → repack + re-validate |
 | Locomotion | `farmer brief` | walk/run are *rejected* by the grid path and routed to an image-to-video brief (grids empirically fail here) |
 | Self-test | `farmer selfcheck` | 13 plain-assert test files, no AI calls, pillow+numpy only |
 
