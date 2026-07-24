@@ -15,15 +15,15 @@
   ]
  },
  "pivot": {
-  "x": 104,
-  "y": 329,
+  "x": 100,
+  "y": 339,
   "convention": "bottom-center"
  },
  "footprint": {
-  "x": 58,
-  "y": 291,
-  "w": 131,
-  "h": 38
+  "x": 52,
+  "y": 299,
+  "w": 138,
+  "h": 40
  },
  "sockets": [],
  "style": "styles/clay-building",
@@ -31,16 +31,19 @@
   "idle": {
    "file": "anchor.png"
   },
-  "off": {
-   "file": "states/off.png",
+  "on": {
+   "file": "states/on.png",
    "region": [
-    8,
     0,
-    184,
+    0,
+    194,
     341
    ],
    "derivedFrom": "idle",
-   "pickedCell": 2
+   "pickedCell": 3,
+   "overlay": "overlays/on_glow.png",
+   "blend": "screen",
+   "emissive": true
   }
  },
  "transitions": {},

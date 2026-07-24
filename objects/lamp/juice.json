@@ -1,31 +1,31 @@
 {
  "object": "lamp",
  "pivot": {
-  "x": 104,
-  "y": 329,
+  "x": 100,
+  "y": 339,
   "convention": "bottom-center"
  },
- "transformOrigin": "51.74% 96.48%",
+ "transformOrigin": "49.75% 99.41%",
  "hover": {
   "scale": 1.02,
   "filter": "brightness(1.08)",
   "duration": 0.18,
   "ease": "power2.out",
-  "transformOrigin": "51.74% 96.48%"
+  "transformOrigin": "49.75% 99.41%"
  },
  "press": {
   "scaleY": 0.92,
   "scaleX": 1.06,
   "duration": 0.09,
   "ease": "power3.out",
-  "transformOrigin": "51.74% 96.48%"
+  "transformOrigin": "49.75% 99.41%"
  },
  "release": {
   "scaleY": 1.0,
   "scaleX": 1.0,
   "duration": 0.34,
   "ease": "elastic.out(1, 0.45)",
-  "transformOrigin": "51.74% 96.48%"
+  "transformOrigin": "49.75% 99.41%"
  },
  "invalid": {
   "keyframes": {
@@ -44,5 +44,21 @@
   "filter": "saturate(0.35) brightness(0.85)",
   "duration": 0.15,
   "ease": "none"
+ },
+ "emissive": {
+  "on": {
+   "layer": "overlays/on_glow.png",
+   "blend": "screen",
+   "pulse": {
+    "opacity": [
+     1.0,
+     0.72,
+     1.0
+    ],
+    "duration": 2.4,
+    "repeat": -1,
+    "ease": "sine.inOut"
+   }
+  }
  }
 }

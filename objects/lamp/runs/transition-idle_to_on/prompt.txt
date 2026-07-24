@@ -1,0 +1,22 @@
+An object transition sheet: a 2x2 grid (4 equal invisible cells) of the SAME object animating from state 'idle' to state 'on' in 4 consecutive frames.
+
+Object: the object shown in the reference images (lamp).
+
+Art style: handcrafted claymation miniature style, soft studio lighting.
+
+The last reference image is a template with the actual endpoint states already placed: the FIRST cell shows the true starting state and the LAST cell shows the true ending state, each at the exact intended scale and position. Reproduce those two endpoint cells EXACTLY as given, and paint only the in-between cells as a smooth, evenly spaced progression between them. The object never moves, rotates, or changes scale — only the transitioning parts change.
+
+Frame-by-frame (read row by row, left to right):
+- Row 1, column 1 (frame 1): EXACTLY the starting state 'idle' as shown in the template cell — reproduce it unchanged
+- Row 1, column 2 (frame 2): the object 33% of the way through the filament bulb gradually lighting up from dark to full warm glow, the shade interior brightening from dark brass to lit warm gold
+- Row 2, column 1 (frame 3): the object 67% of the way through the filament bulb gradually lighting up from dark to full warm glow, the shade interior brightening from dark brass to lit warm gold
+- Row 2, column 2 (frame 4): EXACTLY the ending state 'on' as shown in the template cell — reproduce it unchanged
+
+STRICT RULES:
+- The background is 100% solid flat magenta #FF00FF everywhere. No gradients, no vignette, no shadows on the background, no floor.
+- No borders, lines, or frames between cells; the cells are invisible.
+- Identical object identity, colors, materials, and details in every cell.
+- Same camera angle and camera distance in every cell; the object's scale, position within its cell, and silhouette outline stay EXACTLY as in the reference template.
+- Nothing may touch or cross a cell edge.
+- No light bloom, halo, glow gradient, cast light, or shadow may be painted onto the magenta background. Brightness changes happen only on the object's own surfaces (a lit bulb glows on the bulb and shade surfaces, never onto the background).
+- No text, labels, watermarks, or UI.

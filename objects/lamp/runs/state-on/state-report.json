@@ -1,0 +1,32 @@
+{
+ "object": "lamp",
+ "state": "on",
+ "from": "idle",
+ "file": "states/on.png",
+ "region": [
+  0,
+  0,
+  194,
+  341
+ ],
+ "picked_cell": 3,
+ "changed_px": 26733,
+ "candidates_changed_px": [
+  26455,
+  26533,
+  26810,
+  26733
+ ],
+ "outside_region": {
+  "outside_pixels_checked": 2387,
+  "outside_pixels_different": 0,
+  "identical_outside_region": true
+ },
+ "despill": {
+  "mode": "default",
+  "residual": 0
+ },
+ "emissive": true,
+ "run_dir": "/Users/iangreenberg/Desktop/assetfarmer/objects/lamp/runs/state-on",
+ "pass": true
+}
