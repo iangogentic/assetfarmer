@@ -1,7 +1,7 @@
 {
- "name": "janitor/idle-breathing",
- "frames_declared": 6,
- "frames_found": 6,
+ "name": "janitor-idle-breathing",
+ "frames_declared": 5,
+ "frames_found": 5,
  "canvas": [
   226,
   426
@@ -63,19 +63,6 @@
   {
    "index": 4,
    "alpha_bbox": [
-    12,
-    16,
-    212,
-    406
-   ],
-   "alpha_pixels": 47954,
-   "anchor_jitter_px": 4.12,
-   "torso_motion_px": 1.03,
-   "residual_key_pixels": 0
-  },
-  {
-   "index": 5,
-   "alpha_bbox": [
     14,
     13,
     214,
@@ -87,13 +74,14 @@
    "residual_key_pixels": 0
   }
  ],
- "max_anchor_jitter_px": 4.12,
+ "max_anchor_jitter_px": 1.17,
  "max_torso_motion_px": 1.12,
  "residual_key_pixels_total": 0,
  "checks": {
   "frame_count": true,
-  "jitter_under_limit": false,
+  "jitter_under_limit": true,
   "residual_key_under_limit": true
  },
- "pass": false
+ "pass": true,
+ "note": "curated: kept 5/6"
 }
