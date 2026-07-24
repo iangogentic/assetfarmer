@@ -18,7 +18,23 @@
   ]
  },
  "layers": "layers/planes.json",
- "variants": {},
+ "variants": {
+  "night": {
+   "plate": "variants/night/plate.png",
+   "technique": "edit-ref",
+   "delta": "deep night: dark blue-purple ambient wash over everything, windows and lamps glowing warmly as the only light sources, cool moonlit rim light",
+   "derivedFrom": "day",
+   "overlays": {
+    "multiply": "overlays/night_multiply.png",
+    "screen": "overlays/night_screen.png"
+   },
+   "overlay_fidelity": {
+    "mean_abs_diff": 2.017,
+    "max_abs_diff": 140,
+    "pct_pixels_off_by_8+": 7.45
+   }
+  }
+ },
  "lightRig": [],
  "slots": []
 }

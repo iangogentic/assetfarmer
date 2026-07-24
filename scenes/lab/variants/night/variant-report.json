@@ -1,0 +1,16 @@
+{
+ "scene": "lab",
+ "variant": "night",
+ "plate": "variants/night/plate.png",
+ "overlays": {
+  "multiply": "overlays/night_multiply.png",
+  "screen": "overlays/night_screen.png"
+ },
+ "overlay_fidelity": {
+  "mean_abs_diff": 2.017,
+  "max_abs_diff": 140,
+  "pct_pixels_off_by_8+": 7.45
+ },
+ "check": "scenes/lab/variants/night/overlay-check.png",
+ "pass": true
+}

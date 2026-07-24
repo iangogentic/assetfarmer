@@ -1,0 +1,13 @@
+Repaint the referenced scene image as a variant of itself. The reference image is the canonical master plate; this generation is an edit of it, not a new scene.
+
+Variant: night — deep night: dark blue-purple ambient wash over everything, windows and lamps glowing warmly as the only light sources, cool moonlit rim light.
+
+KEEP (verbatim requirements):
+- keep the exact camera angle, framing, and canvas composition
+- keep every wall, window, floor plane, and piece of furniture in its exact position and shape
+- keep all object silhouettes, proportions, and outlines pixel-registered to the original
+- change only the lighting, palette, and mood described
+
+The output canvas is exactly 1536x1024 pixels, framed identically to the reference.
+
+No text, labels, watermarks, or UI. Do not add, remove, or move any object; only the lighting, palette, and mood change.
