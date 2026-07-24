@@ -1,0 +1,48 @@
+{
+ "object": "lamp",
+ "pivot": {
+  "x": 104,
+  "y": 329,
+  "convention": "bottom-center"
+ },
+ "transformOrigin": "51.74% 96.48%",
+ "hover": {
+  "scale": 1.02,
+  "filter": "brightness(1.08)",
+  "duration": 0.18,
+  "ease": "power2.out",
+  "transformOrigin": "51.74% 96.48%"
+ },
+ "press": {
+  "scaleY": 0.92,
+  "scaleX": 1.06,
+  "duration": 0.09,
+  "ease": "power3.out",
+  "transformOrigin": "51.74% 96.48%"
+ },
+ "release": {
+  "scaleY": 1.0,
+  "scaleX": 1.0,
+  "duration": 0.34,
+  "ease": "elastic.out(1, 0.45)",
+  "transformOrigin": "51.74% 96.48%"
+ },
+ "invalid": {
+  "keyframes": {
+   "x": [
+    -4,
+    4,
+    -2,
+    2,
+    0
+   ]
+  },
+  "duration": 0.3,
+  "ease": "power2.inOut"
+ },
+ "disabled": {
+  "filter": "saturate(0.35) brightness(0.85)",
+  "duration": 0.15,
+  "ease": "none"
+ }
+}

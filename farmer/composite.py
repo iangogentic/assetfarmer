@@ -67,7 +67,10 @@ def register_to_anchor(anchor: Image.Image, candidate: Image.Image,
     if rescale:
         target_h = a_bbox[3] - a_bbox[1]
         scale = target_h / sub.height
-        if abs(scale - 1.0) > 0.01:
+        # only correct GROSS scale mismatch (cross-canvas adoption). Small
+        # deltas are usually a legitimate silhouette change (a glow extending
+        # the bbox) — rescaling on those would distort the object.
+        if abs(scale - 1.0) > 0.10:
             sub = sub.resize((max(1, round(sub.width * scale)),
                               max(1, round(sub.height * scale))),
                              Image.Resampling.LANCZOS)

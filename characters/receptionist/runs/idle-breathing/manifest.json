@@ -1,0 +1,54 @@
+{
+ "name": "receptionist-idle-breathing",
+ "fps": 8.0,
+ "loop": true,
+ "frame_size": {
+  "w": 193,
+  "h": 404
+ },
+ "atlas": "receptionist-idle-breathing-atlas.png",
+ "frames": [
+  {
+   "file": "frames/receptionist-idle-breathing_0.png",
+   "x": 0,
+   "y": 0,
+   "w": 193,
+   "h": 404
+  },
+  {
+   "file": "frames/receptionist-idle-breathing_1.png",
+   "x": 193,
+   "y": 0,
+   "w": 193,
+   "h": 404
+  },
+  {
+   "file": "frames/receptionist-idle-breathing_2.png",
+   "x": 386,
+   "y": 0,
+   "w": 193,
+   "h": 404
+  },
+  {
+   "file": "frames/receptionist-idle-breathing_3.png",
+   "x": 0,
+   "y": 404,
+   "w": 193,
+   "h": 404
+  },
+  {
+   "file": "frames/receptionist-idle-breathing_4.png",
+   "x": 193,
+   "y": 404,
+   "w": 193,
+   "h": 404
+  },
+  {
+   "file": "frames/receptionist-idle-breathing_5.png",
+   "x": 386,
+   "y": 404,
+   "w": 193,
+   "h": 404
+  }
+ ]
+}

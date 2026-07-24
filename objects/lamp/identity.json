@@ -1,0 +1,48 @@
+{
+ "name": "lamp",
+ "kind": "object",
+ "anchor": "anchor.png",
+ "canvas": {
+  "w": 201,
+  "h": 341,
+  "cell_w": 512,
+  "cell_h": 512,
+  "canvas_box": [
+   176,
+   211,
+   377,
+   552
+  ]
+ },
+ "pivot": {
+  "x": 104,
+  "y": 329,
+  "convention": "bottom-center"
+ },
+ "footprint": {
+  "x": 58,
+  "y": 291,
+  "w": 131,
+  "h": 38
+ },
+ "sockets": [],
+ "style": "styles/clay-building",
+ "states": {
+  "idle": {
+   "file": "anchor.png"
+  }
+ },
+ "transitions": {},
+ "loops": {
+  "flicker": {
+   "dir": "runs/flicker",
+   "frames": 3,
+   "fps": 6,
+   "frame_size": {
+    "w": 201,
+    "h": 341
+   }
+  }
+ },
+ "juice": "juice.json"
+}

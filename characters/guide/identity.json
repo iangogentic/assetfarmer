@@ -1,0 +1,50 @@
+{
+ "name": "guide",
+ "kind": "character",
+ "anchor": "anchor.png",
+ "canvas": {
+  "w": 1024,
+  "h": 1024,
+  "cell_w": 512,
+  "cell_h": 512,
+  "canvas_box": [
+   110,
+   163,
+   366,
+   557
+  ]
+ },
+ "pivot": {
+  "x": 512,
+  "y": 944,
+  "convention": "bottom-center"
+ },
+ "footprint": {
+  "x": 371,
+  "y": 839,
+  "w": 277,
+  "h": 105
+ },
+ "sockets": [],
+ "style": "styles/clay-building",
+ "animations": {
+  "gesture-presenting": {
+   "dir": "runs/gesture-presenting",
+   "frames": 6,
+   "fps": 8.0,
+   "frame_size": {
+    "w": 256,
+    "h": 394
+   }
+  },
+  "idle-breathing": {
+   "dir": "runs/idle-breathing",
+   "frames": 6,
+   "fps": 8.0,
+   "frame_size": {
+    "w": 256,
+    "h": 394
+   }
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "receptionist",
+ "kind": "character",
+ "anchor": "anchor.png",
+ "canvas": {
+  "w": 1024,
+  "h": 1024,
+  "cell_w": 512,
+  "cell_h": 512,
+  "canvas_box": [
+   192,
+   149,
+   385,
+   553
+  ]
+ },
+ "pivot": {
+  "x": 507,
+  "y": 912,
+  "convention": "bottom-center"
+ },
+ "footprint": {
+  "x": 410,
+  "y": 817,
+  "w": 194,
+  "h": 95
+ },
+ "sockets": [],
+ "style": "styles/clay-building",
+ "animations": {
+  "idle-breathing": {
+   "dir": "runs/idle-breathing",
+   "frames": 6,
+   "fps": 8.0,
+   "frame_size": {
+    "w": 193,
+    "h": 404
+   }
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "name": "lab",
+ "kind": "scene",
+ "plate": "plate.png",
+ "canvas": {
+  "w": 1536,
+  "h": 1024
+ },
+ "style": "styles/clay-building",
+ "styleContract": {
+  "prompt": null,
+  "palette": [],
+  "keepClauses": [
+   "keep the exact camera angle, framing, and canvas composition",
+   "keep every wall, window, floor plane, and piece of furniture in its exact position and shape",
+   "keep all object silhouettes, proportions, and outlines pixel-registered to the original",
+   "change only the lighting, palette, and mood described"
+  ]
+ },
+ "layers": "layers/planes.json",
+ "variants": {},
+ "lightRig": [],
+ "slots": []
+}
