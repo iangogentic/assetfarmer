@@ -26,7 +26,8 @@ each studied reference repo.
                                                         ▼
                                     despill.py  4-pass chroma engine
                                     (hard cut → depth → soft-alpha unmix
-                                     → trapped-spill fix)
+                                     → trapped-spill fix; adaptive deep-reach
+                                     halo retry for emissive subjects)
                                                         ▼
                                     slice.py    components, No-Silent-Fallback
                                                         ▼

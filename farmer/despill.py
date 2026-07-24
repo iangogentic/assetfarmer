@@ -70,6 +70,7 @@ def remove_chroma_background(
     fringe_delta: float = FRINGE_DELTA,
     unmix_reach: int = UNMIX_REACH,
     spill_max_fraction: float = SPILL_MAX_FRACTION,
+    in_band_unmix_depth: int = IN_BAND_UNMIX_KEY_DEPTH,
 ) -> Image.Image:
     rgba = np.asarray(image.convert("RGBA"), dtype=np.uint8).copy()
     rgb = rgba[..., :3].astype(np.float64)
@@ -101,7 +102,7 @@ def remove_chroma_background(
     # Pass 3: soft-alpha unmix near the keyed region.
     if key_tint > 0 and unmix_reach > 0:
         eligible = (depth > 0) & (depth <= unmix_reach) & (
-            blend_out_of_band | (blend_in_band & (depth <= IN_BAND_UNMIX_KEY_DEPTH)))
+            blend_out_of_band | (blend_in_band & (depth <= in_band_unmix_depth)))
         if eligible.any():
             k = np.clip(tint[eligible] / key_tint, 0.0, 1.0)
             coverage = 1.0 - k
@@ -165,6 +166,40 @@ def _correct_trapped_spill(rgba: np.ndarray, tinted: np.ndarray, tint: np.ndarra
             despilled = np.clip(np.round(
                 (rgba[y, x, :3].astype(np.float64) - k * key_arr) / coverage), 0, 255)
             rgba[y, x, :3] = despilled.astype(np.uint8)
+
+
+HALO_UNMIX_REACH = 48
+
+
+def remove_chroma_background_adaptive(
+    image: Image.Image,
+    key: tuple[int, int, int] = MAGENTA,
+    residual_limit: int = 400,
+) -> tuple[Image.Image, dict]:
+    """Default 4-pass despill, with an observable halo-retry fallback.
+
+    Emissive subjects (lamps, fires) often get their glow painted over the
+    keyed background; that key/glow blend sits far beyond the normal unmix
+    reach and survives as a pink halo. When the default pass leaves more than
+    `residual_limit` strongly-tinted pixels, retry with a deep unmix reach and
+    no in-band depth guard — the blend model then converts the halo into
+    despilled color + partial alpha (a translucent glow), which is usually
+    what the artist wanted. The retry is reported, never silent.
+    """
+    out = remove_chroma_background(image, key)
+    residual = residual_key_pixels(out, key)
+    info = {"mode": "default", "residual": residual}
+    if residual > residual_limit:
+        retry = remove_chroma_background(
+            image, key, unmix_reach=HALO_UNMIX_REACH,
+            in_band_unmix_depth=HALO_UNMIX_REACH)
+        retry_residual = residual_key_pixels(retry, key)
+        if retry_residual < residual:
+            print(f"[despill] halo retry: residual {residual} -> {retry_residual} "
+                  f"(deep unmix reach {HALO_UNMIX_REACH})")
+            return retry, {"mode": "halo-retry", "residual": retry_residual,
+                           "default_residual": residual}
+    return out, info
 
 
 def residual_key_pixels(image: Image.Image, key: tuple[int, int, int] = MAGENTA,

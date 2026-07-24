@@ -67,6 +67,9 @@ def build_sheet_prompt(*, subject: str, action: str, rows: int, cols: int,
         "- The subject stays centered in its cell inside the central 70% safe area with generous "
         "magenta margin on all four sides. Nothing — no limb, hair, prop, glow, or particle — "
         "may touch or cross a cell edge.\n"
+        "- No light bloom, halo, glow gradient, cast light, or shadow may be painted onto the "
+        "magenta background. Brightness changes happen only on the subject's own surfaces; the "
+        "background stays pure flat #FF00FF right up to the subject's silhouette.\n"
         "- Every cell's subject is fully separated from its neighbors by pure magenta.\n"
         "- No text, no labels, no watermarks, no UI, no speech bubbles.")
     return "\n\n".join(parts)
@@ -90,6 +93,8 @@ def build_master_prompt(*, subject: str, style: str = "", pose: str = "standing 
         "ground, no floor, no environment.\n"
         "- One single subject, whole body fully visible, centered, occupying about 65-75% of "
         "the image height, generous magenta margin on all sides.\n"
+        "- No light bloom, halo, glow gradient, cast light, or shadow on the magenta background; "
+        "brightness lives only on the subject's own surfaces.\n"
         "- Nothing touches the image edges.\n"
         "- No text, labels, watermarks, or UI.")
     return "\n\n".join(parts)

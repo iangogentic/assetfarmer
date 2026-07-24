@@ -14,7 +14,7 @@ from PIL import Image
 from . import MAGENTA
 from .align import (align_frames, load_canvas_lock, merge_canvas_box, save_canvas_lock)
 from .choreograph import choreograph, is_locomotion
-from .despill import remove_chroma_background
+from .despill import remove_chroma_background, remove_chroma_background_adaptive
 from .grids import build_anchor_sheet, cell_size, grid_for_frames, sheet_size_for_grid
 from .pack import export_site_runtime, pack
 from .prompts import build_master_prompt, build_sheet_prompt
@@ -32,7 +32,6 @@ def run_cutout(*, provider, image: Path | None, prompt_subject: str | None,
         if not prompt_subject:
             raise ValueError("cutout needs --image or --subject (to generate)")
         raw = out_dir / f"{name}-raw.png"
-        kwargs = {}
         prompt = build_master_prompt(
             subject=prompt_subject, style=style,
             **({"pose": pose} if pose else {}),
@@ -93,7 +92,7 @@ def run_strip(*, provider, name: str, action: str, frames: int,
     if raw.size != (sheet_w, sheet_h):
         # model sometimes returns a different canvas; scale to the declared grid
         raw = raw.resize((sheet_w, sheet_h), Image.Resampling.LANCZOS)
-    cleaned = remove_chroma_background(raw)
+    cleaned, despill_info = remove_chroma_background_adaptive(raw)
     cleaned.save(run_dir / "sheet-transparent.png", optimize=True)
 
     # 4. slice (declare the full cell count when cells were padded with repeats)
@@ -130,6 +129,7 @@ def run_strip(*, provider, name: str, action: str, frames: int,
     if site_export:
         export_site_runtime(frames_out, site_export, f"{name}_{action_slug}")
 
+    report["despill"] = despill_info
     report["manifest"] = manifest["name"]
     report["run_dir"] = str(run_dir)
     return report

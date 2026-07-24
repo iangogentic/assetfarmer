@@ -1,0 +1,60 @@
+{
+ "name": "lamp/flicker",
+ "frames_declared": 3,
+ "frames_found": 3,
+ "canvas": [
+  201,
+  341
+ ],
+ "fps": 6,
+ "per_frame": [
+  {
+   "index": 0,
+   "alpha_bbox": [
+    19,
+    12,
+    189,
+    329
+   ],
+   "alpha_pixels": 22526,
+   "anchor_jitter_px": 0.0,
+   "torso_motion_px": 0.0,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 1,
+   "alpha_bbox": [
+    12,
+    12,
+    189,
+    329
+   ],
+   "alpha_pixels": 29299,
+   "anchor_jitter_px": 0.41,
+   "torso_motion_px": 23.04,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 2,
+   "alpha_bbox": [
+    20,
+    12,
+    189,
+    329
+   ],
+   "alpha_pixels": 23627,
+   "anchor_jitter_px": 0.18,
+   "torso_motion_px": 4.07,
+   "residual_key_pixels": 0
+  }
+ ],
+ "max_anchor_jitter_px": 0.41,
+ "max_torso_motion_px": 23.04,
+ "residual_key_pixels_total": 0,
+ "checks": {
+  "frame_count": true,
+  "jitter_under_limit": true,
+  "residual_key_under_limit": true
+ },
+ "pass": true
+}
