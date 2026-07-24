@@ -1,0 +1,28 @@
+{
+ "source": "scenes/lab/plate.png",
+ "plate_size": {
+  "w": 1536,
+  "h": 1024
+ },
+ "base": "base-plate.png",
+ "base_parallax": 0.1,
+ "planes": [
+  {
+   "name": "gpu-racks",
+   "file": "planes/03-gpu-racks.png",
+   "x": 691,
+   "y": 376,
+   "w": 413,
+   "h": 398,
+   "bbox": [
+    695,
+    380,
+    405,
+    390
+   ],
+   "z": 3,
+   "parallax": 0.6,
+   "refine": "rect"
+  }
+ ]
+}

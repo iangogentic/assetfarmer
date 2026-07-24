@@ -30,6 +30,17 @@
  "states": {
   "idle": {
    "file": "anchor.png"
+  },
+  "off": {
+   "file": "states/off.png",
+   "region": [
+    8,
+    0,
+    184,
+    341
+   ],
+   "derivedFrom": "idle",
+   "pickedCell": 2
   }
  },
  "transitions": {},

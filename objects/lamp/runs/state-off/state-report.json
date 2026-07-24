@@ -1,0 +1,32 @@
+{
+ "object": "lamp",
+ "state": "off",
+ "from": "idle",
+ "file": "states/off.png",
+ "region": [
+  8,
+  0,
+  184,
+  341
+ ],
+ "picked_cell": 2,
+ "changed_px": 25753,
+ "candidates_changed_px": [
+  25753,
+  25753,
+  25753,
+  25753
+ ],
+ "outside_region": {
+  "outside_pixels_checked": 5797,
+  "outside_pixels_different": 0,
+  "identical_outside_region": true
+ },
+ "despill": {
+  "mode": "default",
+  "residual": 0
+ },
+ "emissive": false,
+ "run_dir": "objects/lamp/runs/state-off",
+ "pass": true
+}

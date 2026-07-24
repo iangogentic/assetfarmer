@@ -1,0 +1,20 @@
+An object state sheet: a 2x2 grid (4 equal invisible cells) showing the SAME object in the SAME new state in every cell.
+
+Object: a handcrafted claymation-style antique brass desk lamp: rounded hammered-brass dome shade on a short articulated arm with a round stepped base.
+
+New state: off — the lamp is switched OFF: the bulb is dark and unlit, the translucent warm glow ball under the shade is completely gone, the shade interior is dim unlit brass, zero light emission; everything else identical.
+
+Art style: handcrafted claymation miniature style, soft studio lighting.
+
+The first reference image defines the art style. 
+
+The last reference image is the object's current state tiled into every cell at the exact intended scale and position. Repaint each cell with ONLY this change: the lamp is switched OFF: the bulb is dark and unlit, the translucent warm glow ball under the shade is completely gone, the shade interior is dim unlit brass, zero light emission; everything else identical. Everything else — outline, proportions, materials, colors, camera, position in the cell — must stay EXACTLY as in the reference template. Do not move, rotate, resize, restyle, or redesign the object.
+
+STRICT RULES:
+- The background is 100% solid flat magenta #FF00FF everywhere. No gradients, no vignette, no shadows on the background, no floor.
+- No borders, lines, or frames between cells; the cells are invisible.
+- Identical object identity, colors, materials, and details in every cell.
+- Same camera angle and camera distance in every cell; the object's scale, position within its cell, and silhouette outline stay EXACTLY as in the reference template.
+- Nothing may touch or cross a cell edge.
+- No light bloom, halo, glow gradient, cast light, or shadow may be painted onto the magenta background. Brightness changes happen only on the object's own surfaces (a lit bulb glows on the bulb and shade surfaces, never onto the background).
+- No text, labels, watermarks, or UI.

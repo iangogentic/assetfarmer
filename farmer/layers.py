@@ -57,14 +57,23 @@ def _sample(X: np.ndarray, n: int = 4000, seed: int = 7) -> np.ndarray:
 
 
 def refine_silhouette(plate: np.ndarray, bbox: tuple[int, int, int, int], *,
-                      margin: int = 16, k: int = 4, iters: int = 5,
-                      color_weight: float = 0.65) -> np.ndarray:
+                      margin: int = 16, k: int = 5, iters: int = 3,
+                      carve_thresh: float = 0.38) -> np.ndarray:
     """Boolean full-plate mask: the object silhouette inside `bbox` [x,y,w,h].
 
-    Honest scope: this separates the object from its surroundings when their
-    color statistics differ; it will not recover fine structure (thin legs,
-    see-through gaps) the way a trained segmenter would. Rectangle mode stays
-    available as the fallback.
+    Strategy (conservative, GrabCut-inspired, pure numpy): fit foreground and
+    background color models (kmeans; fg seeded from the bbox interior, bg from
+    the margin ring OUTSIDE the bbox), EM-refine them, then CARVE from the
+    rectangle only the pixels that are (a) confidently background by color
+    (likelihood < carve_thresh) AND (b) connected to the bbox border — i.e.
+    background intruding from outside the object. Interior pockets and
+    ambiguous pixels stay foreground, so the object body is never eaten.
+
+    Honest scope: this removes background corners/slivers around the object's
+    silhouette; it does NOT recover see-through gaps or fine structure, and
+    when object and surroundings share color statistics (wood rack in a wood
+    room) it degrades gracefully toward the rectangle instead of shredding
+    the object. Rectangle mode stays available as the explicit fallback.
     """
     H, W = plate.shape[:2]
     x, y, bw, bh = [int(v) for v in bbox]
@@ -88,32 +97,84 @@ def refine_silhouette(plate: np.ndarray, bbox: tuple[int, int, int, int], *,
     pix = crop.reshape(-1, 3)
     if not ring.any():                       # bbox covers the whole plate
         return _rect_mask_full(H, W, bbox)
-    fg_c = _kmeans(_sample(pix[fg_seed.reshape(-1)]), k)
-    bg_c = _kmeans(_sample(pix[ring.reshape(-1)]), k)
+    bg_sample = _sample(pix[ring.reshape(-1)])
+    bg_c = _kmeans(bg_sample, k)
+    # background model self-fit error: how far a TRUE background pixel
+    # typically sits from its nearest bg center (noise floor)
+    bg_floor = float(np.mean(_min_dist2(bg_sample, bg_c))) + 1e-6
 
-    mask = fg_seed.copy()
-    for _ in range(iters):
-        dfg = _min_dist2(pix, fg_c)
-        dbg = _min_dist2(pix, bg_c)
-        like = (dbg / np.maximum(dfg + dbg, 1e-9)).reshape(ch, cw)  # 1 => fg
-        prior = np.asarray(
-            Image.fromarray((mask * 255).astype(np.uint8)).filter(
-                ImageFilter.GaussianBlur(3)), dtype=np.float64) / 255.0
-        score = color_weight * like + (1.0 - color_weight) * prior
-        mask = score > 0.5
-        mask &= inside                       # hard constraints
-        mask |= fg_seed
-        fg_px = pix[mask.reshape(-1)]
-        bg_px = pix[(~mask & (ring | inside)).reshape(-1)]
-        if len(fg_px) and len(bg_px):
-            fg_c = _kmeans(_sample(fg_px), k)
-            bg_c = _kmeans(_sample(bg_px), k)
+    # fg model from the central patch. Two variants: "pruned" drops centers
+    # the bg model already owns (bbox interiors often show background through
+    # gaps — carving needs to treat those colors as background), "full" keeps
+    # them (objects genuinely made of surrounding materials — wood rack in a
+    # wood room — must keep their wood). Pruned is tried first; if it shreds
+    # the object the full model is the retry, then the rectangle.
+    patch_px = _sample(pix[fg_seed.reshape(-1)])
+    fg_full = _kmeans(patch_px, k)
+    d_centers = ((fg_full[:, None, :] - bg_c[None]) ** 2).sum(-1).min(1)
+    keep_c = d_centers >= 4.0 * bg_floor
+    if keep_c.any() and not keep_c.all():
+        fg_variants = [fg_full[keep_c], fg_full]
+    else:
+        fg_variants = [fg_full]
 
-    mask = _largest_component_with(mask, fg_seed)
-    mask = _fill_small_holes(mask, max_fraction=0.02)
-    full = np.zeros((H, W), dtype=bool)
-    full[ey0:ey1, ex0:ex1] = mask
-    return full
+    # edge map: carving may not cross strong edges (GrabCut-smoothness
+    # stand-in) unless the color is overwhelmingly background
+    gray = crop.mean(axis=-1)
+    gy, gx = np.gradient(gray)
+    grad = np.hypot(gx, gy)
+    edge_thresh = max(10.0, 2.5 * float(np.median(grad)))
+    edge_low = grad < edge_thresh
+
+    border = inside.copy()
+    border[by0 + 2:by1 - 2, bx0 + 2:bx1 - 2] = False   # 2px inner frame
+
+    def _dil(m: np.ndarray) -> np.ndarray:
+        p = np.pad(m, 1)
+        out = np.zeros_like(m)
+        out |= p[0:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, 0:-2] | p[1:-1, 2:]
+        return out | m
+
+    t_grow, t_sure = carve_thresh, 0.05
+    center_kernel = np.zeros((ch, cw), dtype=bool)
+    ky0 = by0 + int(bh * 0.45); ky1 = by0 + int(bh * 0.55)
+    kx0 = bx0 + int(bw * 0.45); kx1 = bx0 + int(bw * 0.55)
+    center_kernel[ky0:ky1, kx0:kx1] = True
+
+    def _attempt(fg_c: np.ndarray) -> np.ndarray:
+        bgc = bg_c
+        mask = inside.copy()
+        for _ in range(iters):
+            dfg = _min_dist2(pix, fg_c)
+            dbg = _min_dist2(pix, bgc)
+            like = (dbg / np.maximum(dfg + dbg, 1e-9)).reshape(ch, cw)  # 1=>fg
+            # background floods inward from the bbox border through smooth
+            # background-colored pixels; strong edges stop it unless the pixel
+            # is near-certain background
+            cand = inside & ((like < t_grow) & edge_low | (like < t_sure))
+            carve = cand & border
+            for _step in range(ch + cw):
+                nxt = _dil(carve) & cand
+                if nxt.sum() == carve.sum():
+                    break
+                carve = nxt
+            mask = inside & ~carve
+            # refit ONLY the background model (ring + carved intrusions); the
+            # fg model stays anchored to the seed so EM cannot drift into
+            # relabeling ambiguous object parts
+            bg_px = pix[(ring | carve).reshape(-1)]
+            if len(bg_px):
+                bgc = _kmeans(_sample(bg_px), k)
+        return _largest_component_with(mask, center_kernel)
+
+    for fg_c in fg_variants:
+        kept = _attempt(fg_c)
+        if kept.sum() >= 0.25 * inside.sum():    # coherent object survived
+            mask = _fill_small_holes(kept, max_fraction=0.02)
+            full = np.zeros((H, W), dtype=bool)
+            full[ey0:ey1, ex0:ex1] = mask
+            return full
+    return _rect_mask_full(H, W, bbox)           # honest fallback
 
 
 def _rect_mask_full(H: int, W: int, bbox) -> np.ndarray:
