@@ -1,0 +1,8 @@
+[
+ {"name": "window-garden", "bbox": [160, 280, 380, 420], "z": 1},
+ {"name": "gpu-racks", "bbox": [700, 380, 400, 400], "z": 2},
+ {"name": "whiteboard-presenter", "bbox": [480, 440, 240, 310], "z": 3},
+ {"name": "telescope-desk", "bbox": [1080, 520, 340, 240], "z": 3},
+ {"name": "students", "bbox": [170, 560, 640, 280], "z": 4},
+ {"name": "railing", "bbox": [280, 700, 1100, 120], "z": 5}
+]
