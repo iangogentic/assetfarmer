@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "assetfarmer.ui_component_kit",
+  "source": "/Users/iangreenberg/Desktop/assetfarmer/experiments/gpucats-notifications-v2-kit/slip-cutout/slip-wide.png",
+  "source_sha256": "1de9b2228bc06124a0f6e4b54704bcd351b14478a6b11b5d64c7dd5250a294f9",
+  "canvas": [
+    1774,
+    887
+  ],
+  "order": "area",
+  "assets": [
+    {
+      "name": "slip",
+      "file": "slip.png",
+      "source_bbox": [
+        137,
+        295,
+        1449,
+        301
+      ],
+      "intrinsic_size": [
+        1449,
+        301
+      ],
+      "alpha_pixels": 417986,
+      "sha256": "0ab33061e586fcece50e459a5a526f3676ffcd5ccfaa36f3c11227990661834a"
+    }
+  ],
+  "pass": true
+}

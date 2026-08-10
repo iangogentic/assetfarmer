@@ -1,0 +1,40 @@
+{
+ "name": "gpucats-hud-controls-v1",
+ "fps": 8.0,
+ "loop": false,
+ "frame_size": {
+  "w": 388,
+  "h": 416
+ },
+ "atlas": "gpucats-hud-controls-v1-atlas.png",
+ "frames": [
+  {
+   "file": "frames/gpucats-hud-controls-v1_0.png",
+   "x": 0,
+   "y": 0,
+   "w": 388,
+   "h": 416
+  },
+  {
+   "file": "frames/gpucats-hud-controls-v1_1.png",
+   "x": 388,
+   "y": 0,
+   "w": 388,
+   "h": 416
+  },
+  {
+   "file": "frames/gpucats-hud-controls-v1_2.png",
+   "x": 0,
+   "y": 416,
+   "w": 388,
+   "h": 416
+  },
+  {
+   "file": "frames/gpucats-hud-controls-v1_3.png",
+   "x": 388,
+   "y": 416,
+   "w": 388,
+   "h": 416
+  }
+ ]
+}

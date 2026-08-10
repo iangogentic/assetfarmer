@@ -1,0 +1,64 @@
+{
+ "settings": {
+  "mode": "halo-retry",
+  "residual": 0,
+  "default_residual": 1108,
+  "subject_magenta_fraction": 0.0002,
+  "source_bbox": [
+   174,
+   192,
+   526,
+   575
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ },
+ "memory": {
+  "mode": "default",
+  "residual": 0,
+  "source_bbox": [
+   86,
+   192,
+   440,
+   575
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ },
+ "autopilot": {
+  "mode": "halo-retry",
+  "residual": 0,
+  "default_residual": 1460,
+  "subject_magenta_fraction": 0.0,
+  "source_bbox": [
+   171,
+   71,
+   521,
+   454
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ },
+ "extensions": {
+  "mode": "halo-retry",
+  "residual": 0,
+  "default_residual": 831,
+  "subject_magenta_fraction": 0.0,
+  "source_bbox": [
+   84,
+   71,
+   439,
+   454
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ }
+}

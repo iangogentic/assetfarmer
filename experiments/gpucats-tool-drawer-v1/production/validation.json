@@ -1,0 +1,74 @@
+{
+ "name": "gpucats-tool-drawer-v1",
+ "frames_declared": 4,
+ "frames_found": 4,
+ "canvas": [
+  416,
+  416
+ ],
+ "fps": 8.0,
+ "per_frame": [
+  {
+   "index": 0,
+   "alpha_bbox": [
+    32,
+    17,
+    384,
+    400
+   ],
+   "alpha_pixels": 122807,
+   "anchor_jitter_px": 0.0,
+   "torso_motion_px": 0.0,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 1,
+   "alpha_bbox": [
+    31,
+    17,
+    385,
+    400
+   ],
+   "alpha_pixels": 123836,
+   "anchor_jitter_px": 0.54,
+   "torso_motion_px": 0.0,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 2,
+   "alpha_bbox": [
+    33,
+    17,
+    383,
+    400
+   ],
+   "alpha_pixels": 122479,
+   "anchor_jitter_px": 0.44,
+   "torso_motion_px": 0.0,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 3,
+   "alpha_bbox": [
+    30,
+    17,
+    385,
+    400
+   ],
+   "alpha_pixels": 123992,
+   "anchor_jitter_px": 1.15,
+   "torso_motion_px": 0.0,
+   "residual_key_pixels": 0
+  }
+ ],
+ "max_anchor_jitter_px": 1.15,
+ "max_torso_motion_px": 0.0,
+ "residual_key_pixels_total": 0,
+ "checks": {
+  "frame_count": true,
+  "jitter_under_limit": true,
+  "residual_key_under_limit": true
+ },
+ "pass": true,
+ "note": "four named drawer controls; square bottom-center lock"
+}
