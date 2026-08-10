@@ -1,0 +1,145 @@
+{
+  "schema_version": 2,
+  "name": "replace-me",
+  "runtime_source_manifest": "../composition.json",
+  "canvas": {"width": 368, "height": 500, "dpr": 1, "background": [0, 0, 0, 0]},
+  "max_aspect_distortion": 0.02,
+  "max_upscale": 1.0,
+  "component_tree": {
+    "id": "surface",
+    "type": "absolute",
+    "rect": [0, 0, 368, 500],
+    "sizing": {"width": 368, "height": 500},
+    "overflow": "clip",
+    "children": [
+      {
+        "id": "surface_art",
+        "type": "raster",
+        "layer": "base",
+        "sizing": {"width": "intrinsic", "height": "intrinsic"}
+      },
+      {
+        "id": "header_layout",
+        "type": "flex",
+        "direction": "row",
+        "gap": 12,
+        "align": "center",
+        "justify": "space-between",
+        "positioning": "absolute",
+        "rect": [16, 8, 336, 84],
+        "sizing": {"width": 336, "height": 84},
+        "children": [
+          {
+            "id": "title",
+            "type": "text",
+            "binding": "surface.title",
+            "content_slot": "title",
+            "color": [23, 59, 79, 255],
+            "font_size": 16,
+            "font_weight": 700,
+            "text_align": "left",
+            "max_lines": 1,
+            "text_overflow": "ellipsis",
+            "sizing": {"width": "fill", "height": "auto"}
+          }
+        ]
+      },
+      {
+        "id": "content_scroll",
+        "type": "scroll",
+        "axis": "vertical",
+        "positioning": "absolute",
+        "rect": [20, 108, 328, 334],
+        "sizing": {"width": 328, "height": 334},
+        "overflow": "scroll",
+        "children": [
+          {
+            "id": "items",
+            "type": "repeater",
+            "binding": "surface.items",
+            "item_key": "id",
+            "max_items": 8,
+            "sizing": {"width": "fill", "height": 334},
+            "item_template": {
+              "id": "item_row",
+              "type": "flex",
+              "direction": "row",
+              "gap": 8,
+              "align": "center",
+              "sizing": {"width": "fill", "height": {"mode": "min", "value": 44}},
+              "children": [
+                {
+                  "id": "item_label",
+                  "type": "text",
+                  "binding": "$item.label",
+                  "color": [23, 59, 79, 255],
+                  "font_size": 14,
+                  "font_weight": 400,
+                  "text_align": "left",
+                  "max_lines": 2,
+                  "text_overflow": "ellipsis",
+                  "sizing": {"width": "fill", "height": "auto"}
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "primary_action",
+        "type": "control",
+        "role": "button",
+        "label": {"path": "surface.primary_label"},
+        "action": {"path": "actions.primary"},
+        "visual_layer": "primary_hardware",
+        "hit_target": "primary",
+        "positioning": "absolute",
+        "rect": [60, 453, 248, 44],
+        "sizing": {"width": 248, "height": 44},
+        "color": [23, 59, 79, 255],
+        "font_size": 15,
+        "font_weight": 700,
+        "text_align": "center",
+        "max_lines": 1,
+        "text_overflow": "ellipsis"
+      }
+    ]
+  },
+  "breakpoints": [
+    {
+      "id": "narrow",
+      "max_width": 320,
+      "overrides": {
+        "header_layout": {"direction": "column", "gap": 4}
+      }
+    }
+  ],
+  "groups": [
+    {"id": "header", "rect": [0, 0, 368, 100]},
+    {"id": "content", "rect": [0, 100, 368, 350]},
+    {"id": "footer", "rect": [0, 450, 368, 50]}
+  ],
+  "safe_zones": [
+    {"id": "header_safe", "parent": "header", "rect": [16, 8, 336, 84]},
+    {"id": "content_safe", "parent": "content", "rect": [20, 8, 328, 334]},
+    {"id": "footer_safe", "parent": "footer", "rect": [20, 3, 328, 44]}
+  ],
+  "layers": [
+    {"id": "base", "file": "base.png", "position": [0, 0], "size": [368, 500], "z": 0, "is_background": true},
+    {"id": "primary_hardware", "file": "primary.png", "parent": "footer", "position": [60, 3], "size": [248, 44], "z": 10, "inside_safe_zone": "footer_safe"}
+  ],
+  "content_slots": [
+    {"id": "title", "parent": "header", "rect": [28, 22, 250, 28], "inside_safe_zone": "header_safe", "minimum_font_size": 16, "max_lines": 1, "role": "heading"},
+    {"id": "primary_label", "parent": "footer", "rect": [80, 13, 208, 24], "inside_safe_zone": "footer_safe", "minimum_font_size": 15, "max_lines": 1}
+  ],
+  "hit_targets": [
+    {"id": "primary", "parent": "footer", "rect": [60, 3, 248, 44], "minimum": 44, "role": "button", "label": "Primary action", "visual_layer": "primary_hardware", "max_center_drift": 1, "focus_outset": 3}
+  ],
+  "states": {
+    "disabled": {
+      "layers": {"primary_hardware": {"opacity": 0.35}},
+      "hit_targets": {"primary": {"enabled": false}},
+      "components": {"primary_action": {"visible": false}}
+    }
+  }
+}

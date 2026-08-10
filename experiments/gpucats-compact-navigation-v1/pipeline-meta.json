@@ -1,0 +1,155 @@
+{
+  "target": "asset",
+  "mode": "prop_pack_2x2",
+  "prompt": "Compact authored GPU Cats destination controls derived from the approved navigation family; Island, Rooms, Agents, Tiles; turquoise enamel, cream face, brass fasteners; no text; solid magenta source.",
+  "role": "",
+  "input": "/Users/iangreenberg/.codex/generated_images/019fe57e-a201-7732-bffa-a45fcb21aea7/exec-af81e6db-be74-4fe3-a34c-1e6de575b6e6.png",
+  "threshold": 100,
+  "edge_threshold": 150,
+  "duration": 200,
+  "rows": 2,
+  "cols": 2,
+  "cell_size": 512,
+  "fit_scale": 0.88,
+  "trim_border": 4,
+  "edge_clean_depth": 2,
+  "align": "center",
+  "shared_scale": true,
+  "component_mode": "all",
+  "component_padding": 3,
+  "min_component_area": 1,
+  "edge_touch_margin": 0,
+  "frame_labels": [
+    "destination-1",
+    "destination-2",
+    "destination-3",
+    "destination-4"
+  ],
+  "frames": [
+    {
+      "grid": [
+        0,
+        0
+      ],
+      "source_box": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "component_mode": "all",
+      "component_count": 1,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        155,
+        126,
+        581,
+        576
+      ],
+      "edge_touch": false,
+      "output_size": [
+        426,
+        450
+      ],
+      "paste_position": [
+        43,
+        31
+      ]
+    },
+    {
+      "grid": [
+        0,
+        1
+      ],
+      "source_box": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "component_mode": "all",
+      "component_count": 1,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        39,
+        126,
+        465,
+        576
+      ],
+      "edge_touch": false,
+      "output_size": [
+        426,
+        450
+      ],
+      "paste_position": [
+        43,
+        31
+      ]
+    },
+    {
+      "grid": [
+        1,
+        0
+      ],
+      "source_box": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "component_mode": "all",
+      "component_count": 1,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        155,
+        28,
+        581,
+        478
+      ],
+      "edge_touch": false,
+      "output_size": [
+        426,
+        450
+      ],
+      "paste_position": [
+        43,
+        31
+      ]
+    },
+    {
+      "grid": [
+        1,
+        1
+      ],
+      "source_box": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "component_mode": "all",
+      "component_count": 1,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        39,
+        28,
+        465,
+        478
+      ],
+      "edge_touch": false,
+      "output_size": [
+        426,
+        450
+      ],
+      "paste_position": [
+        43,
+        31
+      ]
+    }
+  ],
+  "edge_touch_frames": []
+}

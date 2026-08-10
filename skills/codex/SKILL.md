@@ -1,6 +1,6 @@
 ---
 name: assetfarmer
-description: "Drive the assetfarmer CLI to produce animated sprite strips, live-object loops, transparent cutouts, and parallax environment planes. The agent writes choreography and judges outputs; the CLI does deterministic pixel work (despill, slice, align, QA, pack)."
+description: "Drive the assetfarmer CLI to produce animated sprite strips, live-object loops, transparent cutouts, parallax environment planes, and verified layered UI compositions. The agent writes choreography and judges outputs; the CLI does deterministic pixel work and runtime-shared UI assembly."
 ---
 
 # assetfarmer (Codex)
@@ -23,9 +23,27 @@ Workflow per character:
 5. Environments: `python3 -m farmer environment --plate <png> --regions
    <json>` where you choose named bboxes + z-order by looking at the plate.
    Verify base-plate.png (no visible holes) and composite-diff.png (near-black).
+6. Layered UI: start from `templates/ui-composition.json`, keep all variable
+   copy/data out of PNGs, then run `python3 -m farmer ui-compose --manifest
+   <composition.json> --out <verification-dir> --all-states`. The authoring
+   schema-2 manifest owns canvas, typed raster/absolute/flex/scroll/repeater/
+   text/control parentage, sizing, overflow, bindings, live enabled/selected
+   predicates, breakpoints, layers, z,
+   safe zones, >=44px hit bounds, focus bounds, navigation, and every state.
+   Preview and the product runtime must consume the emitted resolved layouts;
+   never copy coordinates into runtime code. Check the all-state contact sheet,
+   validation JSON, occlusion heatmap, manifest SHA, per-state/asset hashes,
+   and bundle SHA. Treat a compile failure as a rejected bundle; the output
+   directory and its `.last-good` predecessor are publication boundaries.
 
 Hard rule: walk/run/locomotion never as grid sheets — emit an i2v brief with
 `python3 -m farmer brief` and hand it to Dreamina/Seedance.
 
 All actions of one character share a canvas lock (canvas.json in the character
 out dir) so scale stays constant across animations. Use one anchor for all.
+
+For UI, a generated whole-panel screenshot is reference art only. Production
+uses separable text-free rasters plus live text and semantic controls declared
+in one composition manifest. Unknown states, undeclared overlaps, unbounded
+repeaters, auto-height absolute-only containers, anisotropic stretching, stale
+manifests, and missing/changed assets are hard failures.

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPU Cats — Asset Farmer HUD proof</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      display: grid;
+      place-items: center;
+      background: #071725;
+      color: white;
+      font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    }
+    .stage {
+      position: relative;
+      width: min(100vw, 1376px);
+      aspect-ratio: 984 / 504;
+      overflow: hidden;
+      background: #239fe8;
+      box-shadow: 0 24px 80px rgb(0 0 0 / 48%);
+    }
+    .world {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: auto;
+    }
+    .hud {
+      position: absolute;
+      top: clamp(18px, 2.6vw, 34px);
+      left: clamp(18px, 2.6vw, 34px);
+      width: clamp(320px, 31vw, 430px);
+      aspect-ratio: 551 / 230;
+      filter: drop-shadow(0 12px 16px rgb(3 26 42 / 34%));
+      transition: transform 160ms cubic-bezier(.2,.9,.3,1), filter 160ms ease;
+    }
+    .hud:hover { filter: drop-shadow(0 15px 20px rgb(3 26 42 / 42%)); }
+    .hud-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      pointer-events: none;
+    }
+    .bell-hit {
+      position: absolute;
+      left: 50%;
+      top: 8%;
+      width: 25%;
+      height: 82%;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 24%;
+    }
+    .bell-hit:focus-visible {
+      outline: 4px solid #ffd35a;
+      outline-offset: 4px;
+    }
+    .hint {
+      position: absolute;
+      left: clamp(20px, 2.6vw, 36px);
+      bottom: clamp(18px, 2.6vw, 34px);
+      padding: 9px 13px;
+      border: 1px solid rgb(255 255 255 / 28%);
+      border-radius: 12px;
+      background: rgb(5 31 51 / 72%);
+      backdrop-filter: blur(12px);
+      font-size: clamp(12px, 1.1vw, 15px);
+      letter-spacing: .01em;
+    }
+    .proof {
+      position: absolute;
+      right: clamp(20px, 2.6vw, 36px);
+      bottom: clamp(18px, 2.6vw, 34px);
+      color: rgb(255 255 255 / 70%);
+      font-size: clamp(11px, 1vw, 13px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hud { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Standalone GPU Cats stylized HUD prototype">
+    <img class="world" src="island-no-topbar.png" alt="GPU Cats island reference">
+    <div class="hud" id="hud">
+      <img class="hud-art" id="hud-art" src="frames/gpucats-stylized-hud_0.png" alt="Sound, Settings, Notifications, and Build controls">
+      <button class="bell-hit" id="bell" aria-label="Notifications"></button>
+    </div>
+    <div class="hint">Hover or press the bell</div>
+    <div class="proof">Standalone Asset Farmer proof · not production UI</div>
+  </main>
+  <script>
+    const art = document.querySelector('#hud-art');
+    const bell = document.querySelector('#bell');
+    const frame = index => `frames/gpucats-stylized-hud_${index}.png`;
+    let settleTimer = 0;
+    const show = index => { art.src = frame(index); };
+    bell.addEventListener('pointerenter', () => show(1));
+    bell.addEventListener('pointerleave', () => show(0));
+    bell.addEventListener('focus', () => show(1));
+    bell.addEventListener('blur', () => show(0));
+    bell.addEventListener('pointerdown', () => show(2));
+    bell.addEventListener('pointerup', () => {
+      show(3);
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => show(bell.matches(':hover') ? 1 : 0), 700);
+    });
+    bell.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') show(2);
+    });
+    bell.addEventListener('keyup', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        show(3);
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => show(1), 700);
+      }
+    });
+  </script>
+</body>
+</html>

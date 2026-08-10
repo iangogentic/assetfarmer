@@ -10,6 +10,8 @@ Subcommands:
   state        generate a semantic state for a registered object (composite-back)
   transition   generate an endpoint-locked transition strip between two states
   scenevar     generate a scene variant plate + extract its lighting overlay
+  ui-compose   assemble and verify layered UI from one geometry manifest
+  ui-kit       split one despilled UI atlas into named production assets
   apply-curation  drop review-rejected frames from a run and repack
   selfcheck    run the deterministic test suite (tests/run_tests.py)
 """
@@ -172,6 +174,33 @@ def cmd_brief(args) -> int:
     return 0
 
 
+def cmd_ui_compose(args) -> int:
+    from .ui_compose import compare_runtime_artifacts, compose_all_states, compose_ui
+    report = (compose_all_states(Path(args.manifest), Path(args.out))
+              if args.all_states else
+              compose_ui(Path(args.manifest), Path(args.out), state=args.state))
+    if report["pass"] and args.compare_runtime_dir:
+        drift = compare_runtime_artifacts(Path(args.out),
+                                          Path(args.compare_runtime_dir))
+        report["runtime_compare"] = {
+            "directory": args.compare_runtime_dir,
+            "pass": not drift,
+            "errors": drift,
+        }
+        if drift:
+            report["pass"] = False
+    _print(report)
+    return 0 if report["pass"] else 2
+
+
+def cmd_ui_kit(args) -> int:
+    from .ui_kit import extract_ui_kit
+    names = [name.strip() for name in args.names.split(",") if name.strip()]
+    report = extract_ui_kit(Path(args.sheet), Path(args.out), names, args.order)
+    _print(report)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="farmer", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -296,6 +325,25 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--seconds", type=int, default=5)
     sp.add_argument("--notes", default="")
     sp.set_defaults(fn=cmd_brief)
+
+    sp = sub.add_parser("ui-compose", help="assemble + verify layered UI geometry")
+    sp.add_argument("--manifest", required=True,
+                    help="JSON layout manifest shared with the runtime")
+    sp.add_argument("--out", required=True, help="verification output directory")
+    sp.add_argument("--state", default="default", help="named manifest state")
+    sp.add_argument("--all-states", action="store_true",
+                    help="render default + every declared state into one contact sheet")
+    sp.add_argument("--compare-runtime-dir", default=None,
+                    help="byte-compare generated runtime layouts/index with a checked-in directory")
+    sp.set_defaults(fn=cmd_ui_compose)
+
+    sp = sub.add_parser("ui-kit", help="split a despilled UI atlas into named assets")
+    sp.add_argument("--sheet", required=True, help="despilled RGBA component atlas")
+    sp.add_argument("--out", required=True, help="transactional output directory")
+    sp.add_argument("--names", required=True,
+                    help="comma-separated names in the selected component order")
+    sp.add_argument("--order", choices=["area", "row-major"], default="area")
+    sp.set_defaults(fn=cmd_ui_kit)
     return p
 
 

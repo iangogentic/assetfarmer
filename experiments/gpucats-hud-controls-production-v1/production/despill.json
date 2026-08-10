@@ -1,0 +1,66 @@
+{
+ "sound": {
+  "mode": "halo-retry",
+  "residual": 0,
+  "default_residual": 1397,
+  "subject_magenta_fraction": 0.0003,
+  "source_bbox": [
+   175,
+   192,
+   526,
+   575
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ },
+ "settings": {
+  "mode": "halo-retry",
+  "residual": 0,
+  "default_residual": 1423,
+  "subject_magenta_fraction": 0.0002,
+  "source_bbox": [
+   85,
+   192,
+   441,
+   575
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ },
+ "notifications": {
+  "mode": "halo-retry",
+  "residual": 0,
+  "default_residual": 1395,
+  "subject_magenta_fraction": 0.0003,
+  "source_bbox": [
+   171,
+   70,
+   521,
+   454
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ },
+ "build": {
+  "mode": "halo-retry",
+  "residual": 0,
+  "default_residual": 1365,
+  "subject_magenta_fraction": 0.0002,
+  "source_bbox": [
+   84,
+   70,
+   439,
+   454
+  ],
+  "pivot": [
+   208,
+   400
+  ]
+ }
+}

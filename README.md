@@ -1,7 +1,7 @@
 # assetfarmer
 
 **One system for growing game/web-ready visual assets — characters, live
-objects, environments — where the agent does the creative work and
+objects, environments, layered game UI — where the agent does the creative work and
 deterministic Python does the pixel work.**
 
 An AI agent (Claude Code, Codex, anything that can look at a contact sheet)
@@ -119,10 +119,12 @@ parallax speeds plus a recomposite diff check.
 | Emissive overlays | `farmer state --emissive` | glow separated into a screen-blend layer (`solve screen(off, glow) = on`) so runtimes can pulse it |
 | Transitions | `farmer transition` | endpoint-locked strips — first/last frames are the *actual* state pixels |
 | Scene variants | `farmer scenevar` | night/dusk plate + reusable multiply/screen overlay maps (one gen → baked plate AND a tweenable lighting rig) |
+| Layered UI | `farmer ui-compose` | one runtime-shared geometry manifest → assembled object, layer bounds, safe-zone and hit-target overlays, state previews, contact sheet, validation JSON |
+| UI component kits | `farmer ui-kit` | one despilled chroma-key atlas → strict named RGBA assets + source bboxes/hashes; count mismatch fails before publish |
 | Juice | automatic | `juice.json`: GSAP-ready hover/press/release/invalid/disabled anchored to the pivot; interaction states never baked as art |
 | Review loop | `farmer apply-curation` | self-contained `review.html` per run: keep/reject checkboxes → curation.json → repack + re-validate |
 | Locomotion | `farmer brief` | walk/run are *rejected* by the grid path and routed to an image-to-video brief (grids empirically fail here) |
-| Self-test | `farmer selfcheck` | 13 plain-assert test files, no AI calls, pillow+numpy only |
+| Self-test | `farmer selfcheck` | 14 plain-assert test files, no AI calls, pillow+numpy only |
 
 ## Provider matrix
 
@@ -147,6 +149,66 @@ parallax speeds plus a recomposite diff check.
 - **Code guarantees over model trust**: composite-back for states, endpoint
   locking for transitions, recomposite diffs for scenes — each asserted, with
   the check artifact saved next to the output.
+- **One UI geometry contract**: schema-2 layered UI manifests own canvas,
+  typed component parentage/layout, anchors, z-order, safe zones, bindings,
+  controls, breakpoints, hit targets, and state overrides. Preview/QC and the
+  runtime consume the same coordinates and typography so authored art cannot
+  silently drift away from interactive controls.
+
+### Layered UI assembly
+
+`farmer ui-compose` is for interfaces built from text-free generated parts.
+Keep live text/data out of the PNGs, declare the physical construction once,
+and inspect the four-up verification sheet before runtime integration:
+
+```bash
+python3 -m farmer ui-compose --manifest ui/notifications.json \
+  --out out/notifications --all-states
+```
+
+When ImageGen supplies several isolated UI parts on one chroma-key atlas, run
+`farmer cutout` first, then split the resulting RGBA image transactionally:
+
+```bash
+python3 -m farmer ui-kit --sheet out/kit/kit.png --out out/kit/assets \
+  --names base,slip,footer,title,selected,inactive,seal,severity,chevron
+```
+
+Names use descending component area by default. The command hard-fails if the
+atlas does not contain exactly that many connected components, and a failed run
+does not replace the last good kit.
+
+CI/release verification should regenerate into a temporary directory and
+byte-compare the runtime lockfiles:
+
+```bash
+python3 -m farmer ui-compose --manifest ui/notifications.json \
+  --out "$TMPDIR/notifications-ui" --all-states \
+  --compare-runtime-dir path/to/product/runtime-layouts
+```
+
+The command compiles schema-2 `raster`, `absolute`, `flex`, `scroll`,
+`repeater`, `text`, and `control` nodes into both a nested tree and a flat
+parent/child index. Fixed game panels may additionally author a `render_plan`;
+its emitted fixed canvas, ordered draw operations, repeat template, exact text
+slots, attachment socket, and separate visual/hit/focus control rectangles are
+runtime-authoritative and require no Yoga/layout reconstruction. It fails when a visible layer leaves the canvas or its
+declared safe zone, when an interaction target leaves the canvas/safe zone, or when a target
+is smaller than its minimum size (44px by default). It writes the fully
+assembled preview plus layer-bound, safe-zone, and hit-target overlays and a
+machine-readable runtime layout and validation report. It also rejects
+undeclared visible-pixel overlaps, duplicate ids/depths, unknown state
+overrides, and non-uniform raster scaling by default. Anchor placement is
+supported with `source_anchor` + `target_anchor`; parent groups and live-text
+content slots keep related geometry together. Use `--all-states` to emit one
+contact sheet for the default and every declared state. All-state output is a
+directory transaction: failed compilation preserves the current bundle, while
+a successful replacement retains it as `<out>.last-good`. The runtime index
+contains per-state hashes plus one canonical `bundle_sha256`.
+
+Start new surfaces from [`templates/ui-composition.json`](templates/ui-composition.json).
+The complete no-drift handoff, hard-failure rules, and runtime acceptance loop
+are documented in [`docs/SPEC-UI-COMPOSITION.md`](docs/SPEC-UI-COMPOSITION.md).
 
 Full rationale, reference-repo study, and architecture: [DESIGN.md](DESIGN.md) ·
 objects/scenes research spec: [docs/SPEC-P2.5-objects-scenes.md](docs/SPEC-P2.5-objects-scenes.md) ·

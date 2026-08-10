@@ -1,0 +1,74 @@
+{
+ "name": "gpucats-stylized-hud",
+ "frames_declared": 4,
+ "frames_found": 4,
+ "canvas": [
+  551,
+  230
+ ],
+ "fps": 5.0,
+ "per_frame": [
+  {
+   "index": 0,
+   "alpha_bbox": [
+    20,
+    25,
+    531,
+    208
+   ],
+   "alpha_pixels": 88601,
+   "anchor_jitter_px": 0.0,
+   "torso_motion_px": 0.0,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 1,
+   "alpha_bbox": [
+    20,
+    20,
+    531,
+    210
+   ],
+   "alpha_pixels": 89326,
+   "anchor_jitter_px": 0.72,
+   "torso_motion_px": 1.1,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 2,
+   "alpha_bbox": [
+    20,
+    25,
+    531,
+    208
+   ],
+   "alpha_pixels": 88342,
+   "anchor_jitter_px": 1.07,
+   "torso_motion_px": 0.71,
+   "residual_key_pixels": 0
+  },
+  {
+   "index": 3,
+   "alpha_bbox": [
+    20,
+    25,
+    531,
+    208
+   ],
+   "alpha_pixels": 88884,
+   "anchor_jitter_px": 0.22,
+   "torso_motion_px": 0.27,
+   "residual_key_pixels": 0
+  }
+ ],
+ "max_anchor_jitter_px": 1.07,
+ "max_torso_motion_px": 1.1,
+ "residual_key_pixels_total": 0,
+ "checks": {
+  "frame_count": true,
+  "jitter_under_limit": true,
+  "residual_key_under_limit": true
+ },
+ "pass": true,
+ "note": "idle \u2192 bell hover \u2192 press \u2192 alert settle"
+}

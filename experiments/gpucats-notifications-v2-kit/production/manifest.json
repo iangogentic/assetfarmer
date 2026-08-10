@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "kind": "assetfarmer.ui_component_kit",
+  "source": "/Users/iangreenberg/Desktop/assetfarmer/experiments/gpucats-notifications-v2-kit/cutout/notifications-v2-kit.png",
+  "source_sha256": "a19909986f45b870d0f1502fbb41485c0fc92158f800fd2f9e6452132625cf4c",
+  "canvas": [
+    1536,
+    1024
+  ],
+  "order": "area",
+  "assets": [
+    {
+      "name": "base",
+      "file": "base.png",
+      "source_bbox": [
+        64,
+        18,
+        667,
+        952
+      ],
+      "intrinsic_size": [
+        667,
+        952
+      ],
+      "alpha_pixels": 509129,
+      "sha256": "0530e57f09512c7cf68b6a4c14b1906af23b5544dfdef275bbb29f6f3ca81812"
+    },
+    {
+      "name": "slip",
+      "file": "slip.png",
+      "source_bbox": [
+        788,
+        428,
+        595,
+        220
+      ],
+      "intrinsic_size": [
+        595,
+        220
+      ],
+      "alpha_pixels": 129480,
+      "sha256": "3922dc7c1055a5390bb3323d9cbf257911055adcc98719abb1bcdabd6d98d7a6"
+    },
+    {
+      "name": "footer",
+      "file": "footer.png",
+      "source_bbox": [
+        807,
+        845,
+        605,
+        112
+      ],
+      "intrinsic_size": [
+        605,
+        112
+      ],
+      "alpha_pixels": 66988,
+      "sha256": "2d9b486818d5aa3dbed8911706a326731dd9e43165aa4e9ad6287e0e45bd19b3"
+    },
+    {
+      "name": "title",
+      "file": "title.png",
+      "source_bbox": [
+        800,
+        147,
+        368,
+        89
+      ],
+      "intrinsic_size": [
+        368,
+        89
+      ],
+      "alpha_pixels": 32071,
+      "sha256": "3e7fae67e48e4147ba98da6c4a85322e2c6f1556c9664e5685d4fd2fbc95a4f0"
+    },
+    {
+      "name": "filter-selected",
+      "file": "filter-selected.png",
+      "source_bbox": [
+        808,
+        307,
+        209,
+        84
+      ],
+      "intrinsic_size": [
+        209,
+        84
+      ],
+      "alpha_pixels": 16930,
+      "sha256": "2eb01cbbbc8f95c7b245b14d7f3201421cf14b2028525386d09adb7c92682605"
+    },
+    {
+      "name": "filter-inactive",
+      "file": "filter-inactive.png",
+      "source_bbox": [
+        1080,
+        307,
+        208,
+        84
+      ],
+      "intrinsic_size": [
+        208,
+        84
+      ],
+      "alpha_pixels": 16823,
+      "sha256": "c283695b5008c66be8823efd1973baa2c90ee39445de98e3597bed89d7741db8"
+    },
+    {
+      "name": "seal",
+      "file": "seal.png",
+      "source_bbox": [
+        1264,
+        135,
+        143,
+        143
+      ],
+      "intrinsic_size": [
+        143,
+        143
+      ],
+      "alpha_pixels": 14997,
+      "sha256": "3a0440fd0b57392db9bd57a923a727aa630a39e0ebf015241c3d56214b4e6024"
+    },
+    {
+      "name": "severity",
+      "file": "severity.png",
+      "source_bbox": [
+        809,
+        702,
+        91,
+        92
+      ],
+      "intrinsic_size": [
+        91,
+        92
+      ],
+      "alpha_pixels": 6565,
+      "sha256": "6c5c7f5c8ad5482a25090471bf129de3d0c90dd4af476186366646c2861b4d16"
+    },
+    {
+      "name": "chevron",
+      "file": "chevron.png",
+      "source_bbox": [
+        1057,
+        709,
+        47,
+        75
+      ],
+      "intrinsic_size": [
+        47,
+        75
+      ],
+      "alpha_pixels": 1744,
+      "sha256": "4a3879e236053943a06ccc93eb3a7f9f4bb027e307195610d921f3aa11d73cc1"
+    }
+  ],
+  "pass": true
+}
